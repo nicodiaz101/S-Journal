@@ -9,6 +9,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -85,14 +86,16 @@ fun FloatingSpenPill(
     OneUiGlassSurface(
         shape = OneUiShapes.FloatingGlassPill,
         backgroundColor = colors.floatingToolbarGlass,
+        contentAlignment = Alignment.Center,
         hazeState = hazeState,
         borderWidth = 0.75.dp,
         modifier = modifier.height(58.dp)
     ) {
         Row(
             modifier = Modifier
+                .fillMaxHeight()
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {

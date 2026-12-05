@@ -25,7 +25,9 @@ object DatabaseModule {
             context,
             SJournalDatabase::class.java,
             SJournalDatabase.DATABASE_NAME
-        ).build()
+        )
+            .addMigrations(SJournalDatabase.MIGRATION_1_2)
+            .build()
     }
 
     @Provides

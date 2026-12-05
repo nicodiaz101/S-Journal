@@ -17,4 +17,5 @@ interface EntryRepository {
     suspend fun getExpiredTrashEntries(cutoffEpochMillis: Long): List<JournalEntrySummary>
     suspend fun getAllTrashedEntriesSync(): List<JournalEntrySummary>
     suspend fun clearAllTrash()
+    suspend fun setLocked(entryId: String, isLocked: Boolean, updatedAtEpochMillis: Long)
 }

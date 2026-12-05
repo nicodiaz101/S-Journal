@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Samsung One UI 9 unlocked outline padlock -->
+    <path
+        android:pathData="M7.7,10.2 L16.3,10.2 A2.2,2.2 0 0 1 18.5,12.4 L18.5,17.6 A2.2,2.2 0 0 1 16.3,19.8 L7.7,19.8 A2.2,2.2 0 0 1 5.5,17.6 L5.5,12.4 A2.2,2.2 0 0 1 7.7,10.2 Z"
+        android:strokeWidth="1.65"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8.4,10.2 L8.4,7.4 A3.6,3.6 0 0 1 15.4,6.2"
+        android:strokeWidth="1.65"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M12.0,13.6 L12.0,16.4"
+        android:strokeWidth="1.75"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+</vector>

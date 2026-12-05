@@ -56,4 +56,8 @@ class EntryRepositoryImpl @Inject constructor(
     override suspend fun clearAllTrash() {
         journalEntryDao.clearAllTrash()
     }
+
+    override suspend fun setLocked(entryId: String, isLocked: Boolean, updatedAtEpochMillis: Long) {
+        journalEntryDao.setLocked(entryId, isLocked, updatedAtEpochMillis)
+    }
 }

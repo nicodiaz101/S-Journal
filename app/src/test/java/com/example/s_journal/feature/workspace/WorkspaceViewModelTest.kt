@@ -138,6 +138,48 @@ class WorkspaceViewModelTest {
         assertTrue(viewModel.uiState.value.isFullscreen)
     }
 
+    @Test
+    fun setCurrentEntryLocked_unlockAndRelock_protectsAndRestoresStrokes() = runTest {
+        testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.onStrokesChanged(listOf(dummyStroke("secret-stroke")), canUndo = true, canRedo = false)
+        assertEquals(1, viewModel.uiState.value.strokes.size)
+
+        // Locking hides strokes immediately and persists isLocked = true
+        viewModel.setCurrentEntryLocked(true)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isCurrentEntryLocked)
+        assertFalse(viewModel.uiState.value.isCurrentEntryUnlocked)
+        assertTrue(viewModel.uiState.value.isContentHiddenByLock)
+        assertTrue(viewModel.uiState.value.strokes.isEmpty())
+        val savedLocked = entryRepo.getActiveEntrySync("default", today)
+        assertTrue(savedLocked?.isLocked == true)
+        assertEquals(1, savedLocked?.strokeCount)
+
+        // Unlocking loads strokes from storage and clears hidden flag
+        viewModel.unlockCurrentEntry()
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isCurrentEntryLocked)
+        assertTrue(viewModel.uiState.value.isCurrentEntryUnlocked)
+        assertFalse(viewModel.uiState.value.isContentHiddenByLock)
+        assertEquals(1, viewModel.uiState.value.strokes.size)
+
+        // Going to background re-locks the entry cleanly
+        viewModel.relockProtectedEntries()
+        assertTrue(viewModel.uiState.value.isCurrentEntryLocked)
+        assertFalse(viewModel.uiState.value.isCurrentEntryUnlocked)
+        assertTrue(viewModel.uiState.value.isContentHiddenByLock)
+        assertTrue(viewModel.uiState.value.strokes.isEmpty())
+
+        // Removing lock after unlocking persists isLocked = false
+        viewModel.unlockCurrentEntry()
+        testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.setCurrentEntryLocked(false)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.isCurrentEntryLocked)
+        assertFalse(viewModel.uiState.value.isContentHiddenByLock)
+        assertFalse(entryRepo.getActiveEntrySync("default", today)?.isLocked ?: true)
+    }
+
     private class FakeJournalRepo : JournalRepository {
         private val listFlow = MutableStateFlow(
             listOf(Journal("default", "Default journal", 0xFF377AFF.toInt(), 0, true, 0L))
@@ -178,6 +220,12 @@ class WorkspaceViewModelTest {
         override suspend fun getExpiredTrashEntries(cutoffEpochMillis: Long): List<JournalEntrySummary> = emptyList()
         override suspend fun getAllTrashedEntriesSync(): List<JournalEntrySummary> = emptyList()
         override suspend fun clearAllTrash() = Unit
+        override suspend fun setLocked(entryId: String, isLocked: Boolean, updatedAtEpochMillis: Long) {
+            val e = entriesFlow.value[entryId] ?: return
+            entriesFlow.value = entriesFlow.value + (
+                entryId to e.copy(isLocked = isLocked, updatedAtEpochMillis = updatedAtEpochMillis)
+                )
+        }
     }
 
     private class FakePrefsRepo : PreferencesRepository {

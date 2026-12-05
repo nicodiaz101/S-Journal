@@ -72,6 +72,7 @@ class PurgeExpiredTrashUseCaseTest {
             entries.filter { it.isDeleted && (it.deletedAtEpochMillis ?: Long.MAX_VALUE) < cutoffEpochMillis }
         override suspend fun getAllTrashedEntriesSync(): List<JournalEntrySummary> = entries.filter { it.isDeleted }
         override suspend fun clearAllTrash() = Unit
+        override suspend fun setLocked(entryId: String, isLocked: Boolean, updatedAtEpochMillis: Long) = Unit
     }
 
     private class FakeStrokeRepo(val files: MutableSet<String>) : StrokeFileRepository {

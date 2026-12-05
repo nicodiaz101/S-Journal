@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
@@ -14,6 +15,7 @@ import android.view.MotionPredictor
 import android.view.PointerIcon
 import android.view.View
 import androidx.core.graphics.createBitmap
+import com.example.s_journal.core.ink.engine.CanvasViewportTransform
 import com.example.s_journal.core.ink.engine.StrokeBuffer
 import com.example.s_journal.core.ink.engine.StrokeProcessor
 import com.example.s_journal.core.ink.engine.StrokeRenderer
@@ -33,10 +35,18 @@ class SpenCanvasView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
+    companion object {
+        private const val RULED_STEP_PAGE = 64f
+        private const val RULED_TOP_OFFSET_PAGE = 136f
+        private const val GRID_STEP_PAGE = 50f
+        private const val DOTTED_STEP_PAGE = 42f
+    }
+
     val strokeBuffer = StrokeBuffer()
     private val strokeProcessor = StrokeProcessor()
     private val strokeRenderer = StrokeRenderer()
     private val motionPredictor = MotionPredictor(context)
+    private val viewport = CanvasViewportTransform()
 
     var currentTool: SpenTool = SpenTool.PEN
     var currentColor: Int = StrokeRenderer.ADAPTIVE_INK_DARK_ARGB
@@ -96,6 +106,11 @@ class SpenCanvasView @JvmOverloads constructor(
     private var lastEraseY = 0f
     private var hasLastErasePoint = false
 
+    // Finger vertical scroll tracking when content extends beyond viewport
+    private var isFingerScrolling = false
+    private var fingerScrollPointerId = MotionEvent.INVALID_POINTER_ID
+    private var lastFingerScrollY = 0f
+
     // S Pen Hover & Live Eraser Ring State
     private var isHovering = false
     private var hoverX = 0f
@@ -125,6 +140,11 @@ class SpenCanvasView @JvmOverloads constructor(
         isAntiAlias = true
         style = Paint.Style.STROKE
     }
+    private val scrollbarPaint = Paint().apply {
+        isAntiAlias = true
+        style = Paint.Style.FILL
+    }
+    private val scrollbarRect = RectF()
     private val dirtyRect = Rect()
     private val prevDynamicRect = Rect()
     private var hasPrevDynamicRect = false
@@ -142,11 +162,13 @@ class SpenCanvasView @JvmOverloads constructor(
         eraserRingPaint.color = if (isDarkCanvas) 0xDDE5E5EA.toInt() else 0xCC3A3A44.toInt()
         eraserFillPaint.color = if (isDarkCanvas) 0x22FFFFFF else 0x18000000
         templatePaint.color = if (isDarkCanvas) 0xFF19191D.toInt() else 0xFFE4E6ED.toInt()
+        scrollbarPaint.color = if (isDarkCanvas) 0x55FFFFFF else 0x44000000
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w > 0 && h > 0) {
+            viewport.update(w, h, strokeBuffer.strokesView)
             val oldBitmap = backingBitmap
             val newBitmap = createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val newCanvas = Canvas(newBitmap)
@@ -165,11 +187,20 @@ class SpenCanvasView @JvmOverloads constructor(
         strokeRenderer.clearCache()
     }
 
+    private fun refreshViewportAndRebuild() {
+        viewport.update(width, height, strokeBuffer.strokesView)
+        rebuildBackingBitmap()
+    }
+
     private fun rebuildBackingBitmap() {
         val bitmap = backingBitmap ?: return
         val canvas = backingCanvas ?: return
         bitmap.eraseColor(Color.TRANSPARENT)
+        val saveCount = canvas.save()
+        canvas.scale(viewport.scale, viewport.scale)
+        canvas.translate(0f, -viewport.scrollOffsetPageY)
         strokeRenderer.renderStrokes(canvas, strokeBuffer.strokesView, isDarkCanvas, adaptDarkInk)
+        canvas.restoreToCount(saveCount)
     }
 
     fun setStrokes(strokes: List<Stroke>) {
@@ -177,13 +208,14 @@ class SpenCanvasView @JvmOverloads constructor(
         strokeRenderer.clearCache()
         activeStrokePoints.clear()
         predictedStrokePoints.clear()
-        rebuildBackingBitmap()
+        viewport.resetScroll()
+        refreshViewportAndRebuild()
         invalidate()
     }
 
     fun undo() {
         if (strokeBuffer.undo()) {
-            rebuildBackingBitmap()
+            refreshViewportAndRebuild()
             invalidate()
             onStrokesChangedListener?.invoke()
         }
@@ -191,7 +223,7 @@ class SpenCanvasView @JvmOverloads constructor(
 
     fun redo() {
         if (strokeBuffer.redo()) {
-            rebuildBackingBitmap()
+            refreshViewportAndRebuild()
             invalidate()
             onStrokesChangedListener?.invoke()
         }
@@ -202,6 +234,8 @@ class SpenCanvasView @JvmOverloads constructor(
         strokeRenderer.clearCache()
         activeStrokePoints.clear()
         predictedStrokePoints.clear()
+        viewport.resetScroll()
+        viewport.update(width, height, strokeBuffer.strokesView)
         backingBitmap?.eraseColor(Color.TRANSPARENT)
         invalidate()
         onStrokesChangedListener?.invoke()
@@ -210,19 +244,30 @@ class SpenCanvasView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        // 0. Draw subtle One UI 9 paper template directly without View overlay overhead
-        drawPageTemplate(canvas)
+        // 0. Draw subtle One UI 9 paper template locked to virtual page space
+        val saveTemplate = canvas.save()
+        canvas.scale(viewport.scale, viewport.scale)
+        canvas.translate(0f, -viewport.scrollOffsetPageY)
+        drawPageTemplateInPageSpace(canvas)
+        canvas.restoreToCount(saveTemplate)
 
         // 1. Draw all committed strokes from backing bitmap in O(1)
         val bitmap = backingBitmap
         if (bitmap != null) {
             canvas.drawBitmap(bitmap, 0f, 0f, null)
         } else {
+            val saveFallback = canvas.save()
+            canvas.scale(viewport.scale, viewport.scale)
+            canvas.translate(0f, -viewport.scrollOffsetPageY)
             strokeRenderer.renderStrokes(canvas, strokeBuffer.strokesView, isDarkCanvas, adaptDarkInk)
+            canvas.restoreToCount(saveFallback)
         }
 
-        // 2. Draw currently active stroke + MotionPredictor wet-ink tip with zero allocations
+        // 2. Draw currently active stroke + MotionPredictor wet-ink tip in virtual page space
         if (activeStrokePoints.isNotEmpty() && !isErasing) {
+            val saveActive = canvas.save()
+            canvas.scale(viewport.scale, viewport.scale)
+            canvas.translate(0f, -viewport.scrollOffsetPageY)
             strokeRenderer.renderPoints(
                 canvas = canvas,
                 points = activeStrokePoints,
@@ -233,20 +278,21 @@ class SpenCanvasView @JvmOverloads constructor(
                 adaptDarkInk = adaptDarkInk,
                 predictedPoints = predictedStrokePoints
             )
+            canvas.restoreToCount(saveActive)
         }
 
-        // 3. Draw S Pen Hover Reticle or Live Eraser Boundary Ring
+        // 3. Draw S Pen Hover Reticle or Live Eraser Boundary Ring in screen pixels
         if (isErasing && hasLastErasePoint) {
-            val eraserRadius = currentStrokeWidth * 3f
-            canvas.drawCircle(lastEraseX, lastEraseY, eraserRadius, eraserFillPaint)
-            canvas.drawCircle(lastEraseX, lastEraseY, eraserRadius, eraserRingPaint)
+            val eraserRadiusScreen = currentStrokeWidth * 3f * viewport.scale
+            canvas.drawCircle(lastEraseX, lastEraseY, eraserRadiusScreen, eraserFillPaint)
+            canvas.drawCircle(lastEraseX, lastEraseY, eraserRadiusScreen, eraserRingPaint)
         } else if (isHovering && !isReadOnly) {
             if (isHoveringEraser) {
-                val eraserRadius = currentStrokeWidth * 3f
-                canvas.drawCircle(hoverX, hoverY, eraserRadius, eraserFillPaint)
-                canvas.drawCircle(hoverX, hoverY, eraserRadius, eraserRingPaint)
+                val eraserRadiusScreen = currentStrokeWidth * 3f * viewport.scale
+                canvas.drawCircle(hoverX, hoverY, eraserRadiusScreen, eraserFillPaint)
+                canvas.drawCircle(hoverX, hoverY, eraserRadiusScreen, eraserRingPaint)
             } else {
-                val previewRadius = max(currentStrokeWidth * 0.55f, 3.5f)
+                val previewRadius = max(currentStrokeWidth * 0.55f * viewport.scale, 3.5f)
                 val displayInk = StrokeRenderer.resolveDisplayColor(currentColor, isDarkCanvas, adaptDarkInk)
                 hoverDotPaint.color = displayInk
                 hoverDotPaint.alpha = if (currentTool == SpenTool.HIGHLIGHTER) 115 else 210
@@ -254,55 +300,86 @@ class SpenCanvasView @JvmOverloads constructor(
                 canvas.drawCircle(hoverX, hoverY, previewRadius + 2f, hoverHaloPaint)
             }
         }
+
+        // 4. Subtle One UI vertical scrollbar thumb when rotated/panned content exceeds height
+        drawScrollbar(canvas)
     }
 
-    private fun drawPageTemplate(canvas: Canvas) {
-        if (pageTemplate == PageTemplate.BLANK || width <= 0 || height <= 0) return
+    private fun drawScrollbar(canvas: Canvas) {
+        val maxScroll = viewport.maxScrollPageY
+        if (maxScroll <= 0f || width <= 0 || height <= 0) return
+        val totalPageHeight = viewport.contentBottomPageY.coerceAtLeast(1f)
         val density = resources.displayMetrics.density
-        val stepPx = 36f * density
-        val topOffsetPx = 76f * density
-        val lineThickness = 1f * density
+        val barWidthPx = 4f * density
+        val marginPx = 6f * density
+        val minThumbHeight = 36f * density
+        val trackHeight = (height - marginPx * 2f).coerceAtLeast(minThumbHeight)
+        val thumbHeight = max(minThumbHeight, trackHeight * (viewport.visiblePageHeight / totalPageHeight))
+        val scrollFraction = (viewport.scrollOffsetPageY / maxScroll).coerceIn(0f, 1f)
+        val thumbTop = marginPx + (trackHeight - thumbHeight) * scrollFraction
+        val right = width - marginPx
+        scrollbarRect.set(right - barWidthPx, thumbTop, right, thumbTop + thumbHeight)
+        val corner = barWidthPx * 0.5f
+        canvas.drawRoundRect(scrollbarRect, corner, corner, scrollbarPaint)
+    }
+
+    private fun drawPageTemplateInPageSpace(canvas: Canvas) {
+        if (pageTemplate == PageTemplate.BLANK || width <= 0 || height <= 0 || viewport.scale <= 0f) return
+        val density = resources.displayMetrics.density
+        val safeScale = viewport.scale.coerceAtLeast(0.25f)
+        val lineThicknessPage = (1f * density) / safeScale
+        val topPage = viewport.scrollOffsetPageY
+        val bottomPage = topPage + viewport.visiblePageHeight
+        val pageWidth = viewport.effectivePageWidth
 
         when (pageTemplate) {
             PageTemplate.RULED -> {
                 templatePaint.style = Paint.Style.STROKE
-                templatePaint.strokeWidth = lineThickness
-                var y = topOffsetPx
-                val wF = width.toFloat()
-                while (y < height) {
-                    canvas.drawLine(0f, y, wF, y, templatePaint)
-                    y += stepPx
+                templatePaint.strokeWidth = lineThicknessPage
+                var y = if (topPage > RULED_TOP_OFFSET_PAGE) {
+                    val stepsPast = ceil(((topPage - RULED_TOP_OFFSET_PAGE) / RULED_STEP_PAGE).toDouble()).toFloat()
+                    RULED_TOP_OFFSET_PAGE + stepsPast * RULED_STEP_PAGE
+                } else {
+                    RULED_TOP_OFFSET_PAGE
+                }
+                while (y < bottomPage) {
+                    canvas.drawLine(0f, y, pageWidth, y, templatePaint)
+                    y += RULED_STEP_PAGE
                 }
             }
             PageTemplate.GRID -> {
                 templatePaint.style = Paint.Style.STROKE
-                templatePaint.strokeWidth = lineThickness
-                val gridStep = 28f * density
-                val wF = width.toFloat()
-                val hF = height.toFloat()
-                var y = gridStep
-                while (y < hF) {
-                    canvas.drawLine(0f, y, wF, y, templatePaint)
-                    y += gridStep
+                templatePaint.strokeWidth = lineThicknessPage
+                var y = if (topPage > GRID_STEP_PAGE) {
+                    ceil((topPage / GRID_STEP_PAGE).toDouble()).toFloat() * GRID_STEP_PAGE
+                } else {
+                    GRID_STEP_PAGE
                 }
-                var x = gridStep
-                while (x < wF) {
-                    canvas.drawLine(x, 0f, x, hF, templatePaint)
-                    x += gridStep
+                while (y < bottomPage) {
+                    canvas.drawLine(0f, y, pageWidth, y, templatePaint)
+                    y += GRID_STEP_PAGE
+                }
+                var x = GRID_STEP_PAGE
+                while (x < pageWidth) {
+                    canvas.drawLine(x, topPage, x, bottomPage, templatePaint)
+                    x += GRID_STEP_PAGE
                 }
             }
             PageTemplate.DOTTED -> {
                 templatePaint.style = Paint.Style.FILL
-                val dotStep = 24f * density
-                val dotRadius = 1.35f * density
-                var y = dotStep
-                while (y < height) {
-                    var x = dotStep
-                    while (x < width) {
-                        canvas.drawCircle(x, y, dotRadius, templatePaint)
-                        x += dotStep
+                val dotRadiusPage = (1.35f * density) / safeScale
+                var y = if (topPage > DOTTED_STEP_PAGE) {
+                    ceil((topPage / DOTTED_STEP_PAGE).toDouble()).toFloat() * DOTTED_STEP_PAGE
+                } else {
+                    DOTTED_STEP_PAGE
+                }
+                while (y < bottomPage) {
+                    var x = DOTTED_STEP_PAGE
+                    while (x < pageWidth) {
+                        canvas.drawCircle(x, y, dotRadiusPage, templatePaint)
+                        x += DOTTED_STEP_PAGE
                     }
-                    y += dotStep
+                    y += DOTTED_STEP_PAGE
                 }
             }
             PageTemplate.BLANK -> Unit
@@ -319,6 +396,7 @@ class SpenCanvasView @JvmOverloads constructor(
     private fun commitActiveStroke() {
         predictedStrokePoints.clear()
         if (activeStrokePoints.isNotEmpty()) {
+            val prevEffectiveWidth = viewport.effectivePageWidth
             val newStroke = Stroke(
                 id = UUID.randomUUID().toString(),
                 points = activeStrokePoints.toList(),
@@ -327,7 +405,18 @@ class SpenCanvasView @JvmOverloads constructor(
                 tool = currentTool
             )
             strokeBuffer.addStroke(newStroke)
-            backingCanvas?.let { strokeRenderer.renderStroke(it, newStroke, isDarkCanvas, adaptDarkInk) }
+            viewport.update(width, height, strokeBuffer.strokesView)
+            if (viewport.effectivePageWidth != prevEffectiveWidth) {
+                rebuildBackingBitmap()
+            } else {
+                backingCanvas?.let { canvas ->
+                    val saveCount = canvas.save()
+                    canvas.scale(viewport.scale, viewport.scale)
+                    canvas.translate(0f, -viewport.scrollOffsetPageY)
+                    strokeRenderer.renderStroke(canvas, newStroke, isDarkCanvas, adaptDarkInk)
+                    canvas.restoreToCount(saveCount)
+                }
+            }
             activeStrokePoints.clear()
             hasPrevDynamicRect = false
             invalidate()
@@ -363,7 +452,11 @@ class SpenCanvasView @JvmOverloads constructor(
                 hoverY = event.y
                 isHovering = true
                 isHoveringEraser = nextHoverEraser
-                val radius = if (nextHoverEraser) currentStrokeWidth * 3f + 6f else max(currentStrokeWidth, 8f) + 6f
+                val radius = if (nextHoverEraser) {
+                    currentStrokeWidth * 3f * viewport.scale + 6f
+                } else {
+                    max(currentStrokeWidth * viewport.scale, 8f) + 6f
+                }
                 invalidateDynamicRegion(hoverX - radius, hoverY - radius, hoverX + radius, hoverY + radius)
                 return true
             }
@@ -385,7 +478,6 @@ class SpenCanvasView @JvmOverloads constructor(
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (isReadOnly) return false
         // Track active stylus pointer by ID to avoid premature stroke termination if finger/palm touches
         var activeStylusIndex = -1
         for (i in 0 until event.pointerCount) {
@@ -395,6 +487,13 @@ class SpenCanvasView @JvmOverloads constructor(
                 break
             }
         }
+
+        // Single-finger vertical pan when rotated/tall page content extends beyond viewport
+        if (activeStylusIndex == -1 && (isReadOnly || strictPalmRejection) && viewport.maxScrollPageY > 0f) {
+            return handleFingerVerticalScroll(event)
+        }
+
+        if (isReadOnly) return false
 
         // Strict Palm Rejection: If no S Pen stylus is present anywhere in this event, ignore
         if (strictPalmRejection && activeStylusIndex == -1) {
@@ -417,7 +516,11 @@ class SpenCanvasView @JvmOverloads constructor(
 
         val x = event.getX(pointerIndex)
         val y = event.getY(pointerIndex)
-        val eraserRadius = currentStrokeWidth * 3f
+        val pageX = viewport.screenToPageX(x)
+        val pageY = viewport.screenToPageY(y)
+        val eraserRadiusPage = currentStrokeWidth * 3f
+        val eraserRadiusScreen = eraserRadiusPage * viewport.scale
+        val minDistPage = StrokeProcessor.DEFAULT_MIN_DISTANCE_PX / viewport.scale.coerceAtLeast(0.25f)
 
         when (actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
@@ -425,6 +528,7 @@ class SpenCanvasView @JvmOverloads constructor(
                 requestUnbufferedDispatch(event)
                 parent?.requestDisallowInterceptTouchEvent(true)
                 isHovering = false
+                isFingerScrolling = false
                 setActiveDrawing(true)
 
                 if (effectiveTool == SpenTool.ERASER) {
@@ -434,13 +538,13 @@ class SpenCanvasView @JvmOverloads constructor(
                     lastEraseX = x
                     lastEraseY = y
                     hasLastErasePoint = true
-                    val erased = strokeBuffer.eraseStrokesIntersecting(x, y, eraserRadius)
+                    val erased = strokeBuffer.eraseStrokesIntersecting(pageX, pageY, eraserRadiusPage)
                     if (erased) {
-                        rebuildBackingBitmap()
+                        refreshViewportAndRebuild()
                         invalidate()
                         onStrokesChangedListener?.invoke()
                     } else {
-                        val pad = eraserRadius + 6f
+                        val pad = eraserRadiusScreen + 6f
                         invalidateDynamicRegion(x - pad, y - pad, x + pad, y + pad)
                     }
                 } else {
@@ -454,7 +558,10 @@ class SpenCanvasView @JvmOverloads constructor(
                         event = event,
                         pointerIndex = pointerIndex,
                         outPoints = activeStrokePoints,
-                        forceIncludeCurrent = true
+                        minDistancePx = minDistPage,
+                        forceIncludeCurrent = true,
+                        transformX = viewport::screenToPageX,
+                        transformY = viewport::screenToPageY
                     )
                     invalidateActiveTail(0)
                 }
@@ -469,19 +576,19 @@ class SpenCanvasView @JvmOverloads constructor(
                         strokeBuffer.beginEraseGesture()
                     }
                     var erasedAny = false
-                    var prevX = if (hasLastErasePoint) lastEraseX else x
-                    var prevY = if (hasLastErasePoint) lastEraseY else y
+                    var prevPageX = viewport.screenToPageX(if (hasLastErasePoint) lastEraseX else x)
+                    var prevPageY = viewport.screenToPageY(if (hasLastErasePoint) lastEraseY else y)
 
                     for (i in 0 until event.historySize) {
-                        val hx = event.getHistoricalX(pointerIndex, i)
-                        val hy = event.getHistoricalY(pointerIndex, i)
-                        if (strokeBuffer.eraseStrokesAlongSegment(prevX, prevY, hx, hy, eraserRadius)) {
+                        val hxPage = viewport.screenToPageX(event.getHistoricalX(pointerIndex, i))
+                        val hyPage = viewport.screenToPageY(event.getHistoricalY(pointerIndex, i))
+                        if (strokeBuffer.eraseStrokesAlongSegment(prevPageX, prevPageY, hxPage, hyPage, eraserRadiusPage)) {
                             erasedAny = true
                         }
-                        prevX = hx
-                        prevY = hy
+                        prevPageX = hxPage
+                        prevPageY = hyPage
                     }
-                    if (strokeBuffer.eraseStrokesAlongSegment(prevX, prevY, x, y, eraserRadius)) {
+                    if (strokeBuffer.eraseStrokesAlongSegment(prevPageX, prevPageY, pageX, pageY, eraserRadiusPage)) {
                         erasedAny = true
                     }
 
@@ -490,11 +597,11 @@ class SpenCanvasView @JvmOverloads constructor(
                     hasLastErasePoint = true
 
                     if (erasedAny) {
-                        rebuildBackingBitmap()
+                        refreshViewportAndRebuild()
                         invalidate()
                         onStrokesChangedListener?.invoke()
                     } else {
-                        val pad = eraserRadius + 6f
+                        val pad = eraserRadiusScreen + 6f
                         invalidateDynamicRegion(x - pad, y - pad, x + pad, y + pad)
                     }
                 } else {
@@ -503,7 +610,10 @@ class SpenCanvasView @JvmOverloads constructor(
                     strokeProcessor.appendPointsFromEvent(
                         event = event,
                         pointerIndex = pointerIndex,
-                        outPoints = activeStrokePoints
+                        outPoints = activeStrokePoints,
+                        minDistancePx = minDistPage,
+                        transformX = viewport::screenToPageX,
+                        transformY = viewport::screenToPageY
                     )
                     updatePredictedPoints(event, pointerIndex)
                     invalidateActiveTail(max(0, previousSize - 2))
@@ -525,7 +635,10 @@ class SpenCanvasView @JvmOverloads constructor(
                         event = event,
                         pointerIndex = pointerIndex,
                         outPoints = activeStrokePoints,
-                        forceIncludeCurrent = true
+                        minDistancePx = minDistPage,
+                        forceIncludeCurrent = true,
+                        transformX = viewport::screenToPageX,
+                        transformY = viewport::screenToPageY
                     )
                     commitActiveStroke()
                 } else {
@@ -562,7 +675,7 @@ class SpenCanvasView @JvmOverloads constructor(
                     strokeBuffer.cancelEraseGesture()
                     isErasing = false
                     hasLastErasePoint = false
-                    rebuildBackingBitmap()
+                    refreshViewportAndRebuild()
                 }
                 activeStrokePoints.clear()
                 predictedStrokePoints.clear()
@@ -575,6 +688,47 @@ class SpenCanvasView @JvmOverloads constructor(
         return super.onTouchEvent(event)
     }
 
+    private fun handleFingerVerticalScroll(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                isFingerScrolling = true
+                fingerScrollPointerId = event.getPointerId(0)
+                lastFingerScrollY = event.getY(0)
+                parent?.requestDisallowInterceptTouchEvent(true)
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!isFingerScrolling) return false
+                val idx = event.findPointerIndex(fingerScrollPointerId)
+                if (idx == -1) return false
+                val y = event.getY(idx)
+                val dy = y - lastFingerScrollY
+                lastFingerScrollY = y
+                if (viewport.scrollByScreenDeltaY(dy)) {
+                    rebuildBackingBitmap()
+                    invalidate()
+                }
+                return true
+            }
+            MotionEvent.ACTION_POINTER_UP -> {
+                val idx = event.actionIndex
+                if (event.getPointerId(idx) == fingerScrollPointerId && event.pointerCount > 1) {
+                    val newIdx = if (idx == 0) 1 else 0
+                    fingerScrollPointerId = event.getPointerId(newIdx)
+                    lastFingerScrollY = event.getY(newIdx)
+                }
+                return true
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                isFingerScrolling = false
+                fingerScrollPointerId = MotionEvent.INVALID_POINTER_ID
+                parent?.requestDisallowInterceptTouchEvent(false)
+                return true
+            }
+        }
+        return false
+    }
+
     private fun updatePredictedPoints(event: MotionEvent, pointerIndex: Int) {
         predictedStrokePoints.clear()
         if (!motionPredictor.isPredictionAvailable(event.deviceId, event.source)) return
@@ -582,27 +736,30 @@ class SpenCanvasView @JvmOverloads constructor(
         val refreshRate = display?.refreshRate?.coerceAtLeast(60f) ?: 60f
         val framePeriodNanos = (1_000_000_000f / refreshRate).toLong()
         val predicted = motionPredictor.predict(SystemClock.uptimeMillis() * 1_000_000L + framePeriodNanos) ?: return
+        val minDistPage = StrokeProcessor.DEFAULT_MIN_DISTANCE_PX / viewport.scale.coerceAtLeast(0.25f)
         try {
             val predPointerIndex = if (pointerIndex < predicted.pointerCount) pointerIndex else 0
             val lastReal = activeStrokePoints.lastOrNull()
             for (i in 0 until predicted.historySize) {
                 val pt = strokeProcessor.filterAndSmoothPoint(
                     lastPoint = predictedStrokePoints.lastOrNull() ?: lastReal,
-                    rawX = predicted.getHistoricalX(predPointerIndex, i),
-                    rawY = predicted.getHistoricalY(predPointerIndex, i),
+                    rawX = viewport.screenToPageX(predicted.getHistoricalX(predPointerIndex, i)),
+                    rawY = viewport.screenToPageY(predicted.getHistoricalY(predPointerIndex, i)),
                     rawPressure = predicted.getHistoricalPressure(predPointerIndex, i),
                     rawTilt = predicted.getHistoricalAxisValue(MotionEvent.AXIS_TILT, predPointerIndex, i),
-                    timestamp = predicted.getHistoricalEventTime(i)
+                    timestamp = predicted.getHistoricalEventTime(i),
+                    minDistancePx = minDistPage
                 )
                 if (pt != null) predictedStrokePoints.add(pt)
             }
             val currentPred = strokeProcessor.filterAndSmoothPoint(
                 lastPoint = predictedStrokePoints.lastOrNull() ?: lastReal,
-                rawX = predicted.getX(predPointerIndex),
-                rawY = predicted.getY(predPointerIndex),
+                rawX = viewport.screenToPageX(predicted.getX(predPointerIndex)),
+                rawY = viewport.screenToPageY(predicted.getY(predPointerIndex)),
                 rawPressure = predicted.getPressure(predPointerIndex),
                 rawTilt = predicted.getAxisValue(MotionEvent.AXIS_TILT, predPointerIndex),
-                timestamp = predicted.eventTime
+                timestamp = predicted.eventTime,
+                minDistancePx = minDistPage
             )
             if (currentPred != null) predictedStrokePoints.add(currentPred)
         } finally {
@@ -615,28 +772,33 @@ class SpenCanvasView @JvmOverloads constructor(
             invalidate()
             return
         }
-        var minX = Float.MAX_VALUE
-        var maxX = -Float.MAX_VALUE
-        var minY = Float.MAX_VALUE
-        var maxY = -Float.MAX_VALUE
+        var minPageX = Float.MAX_VALUE
+        var maxPageX = -Float.MAX_VALUE
+        var minPageY = Float.MAX_VALUE
+        var maxPageY = -Float.MAX_VALUE
 
         for (i in startIndex until activeStrokePoints.size) {
             val pt = activeStrokePoints[i]
-            if (pt.x < minX) minX = pt.x
-            if (pt.x > maxX) maxX = pt.x
-            if (pt.y < minY) minY = pt.y
-            if (pt.y > maxY) maxY = pt.y
+            if (pt.x < minPageX) minPageX = pt.x
+            if (pt.x > maxPageX) maxPageX = pt.x
+            if (pt.y < minPageY) minPageY = pt.y
+            if (pt.y > maxPageY) maxPageY = pt.y
         }
         for (i in predictedStrokePoints.indices) {
             val pt = predictedStrokePoints[i]
-            if (pt.x < minX) minX = pt.x
-            if (pt.x > maxX) maxX = pt.x
-            if (pt.y < minY) minY = pt.y
-            if (pt.y > maxY) maxY = pt.y
+            if (pt.x < minPageX) minPageX = pt.x
+            if (pt.x > maxPageX) maxPageX = pt.x
+            if (pt.y < minPageY) minPageY = pt.y
+            if (pt.y > maxPageY) maxPageY = pt.y
         }
 
-        val pad = currentStrokeWidth * 3f + 12f
-        invalidateDynamicRegion(minX - pad, minY - pad, maxX + pad, maxY + pad)
+        val padScreen = (currentStrokeWidth * 3f + 12f) * viewport.scale
+        invalidateDynamicRegion(
+            viewport.pageToScreenX(minPageX) - padScreen,
+            viewport.pageToScreenY(minPageY) - padScreen,
+            viewport.pageToScreenX(maxPageX) + padScreen,
+            viewport.pageToScreenY(maxPageY) + padScreen
+        )
     }
 
     private fun invalidateDynamicRegion(left: Float, top: Float, right: Float, bottom: Float) {

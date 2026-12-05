@@ -26,6 +26,8 @@ object OneUiIcons {
     val MoreVert = R.drawable.ic_oui_more_vert
     val Add = R.drawable.ic_oui_add
     val Check = R.drawable.ic_oui_check
+    val Lock = R.drawable.ic_oui_lock
+    val LockOpen = R.drawable.ic_oui_lock_open
     val ReadingMode = R.drawable.ic_oui_reading_mode
     val EditMode = R.drawable.ic_oui_edit_mode
     val Fullscreen = R.drawable.ic_oui_fullscreen

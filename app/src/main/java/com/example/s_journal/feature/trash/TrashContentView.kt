@@ -251,12 +251,28 @@ private fun TrashedNoteCard(
                 .height(176.dp)
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
-                TrashVectorThumbnail(
-                    strokes = model.strokes,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(12.dp)
-                )
+                if (model.entry.isLocked) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(bottom = 44.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        OneUiIcon(
+                            iconRes = OneUiIcons.Lock,
+                            contentDescription = stringResource(R.string.locked_entry_title),
+                            tint = colors.textSecondary,
+                            size = 28.dp
+                        )
+                    }
+                } else {
+                    TrashVectorThumbnail(
+                        strokes = model.strokes,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(12.dp)
+                    )
+                }
 
                 // Bottom action overlay inside card
                 Row(

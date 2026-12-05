@@ -2,6 +2,7 @@ package com.example.s_journal.feature.workspace.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,12 +24,14 @@ import dev.chrisbanes.haze.HazeState
 
 /**
  * Floating top-right glass capsule matching Gallery (`173931_Gallery.jpg`) + Samsung Notes
- * (`173844`) top-right actions: Reading Mode lock toggle + Fullscreen expand/exit toggle.
+ * (`173844`) top-right actions: Biometric Entry Lock, Reading Mode toggle, and Fullscreen toggle.
  */
 @Composable
 fun TopRightCanvasCapsule(
+    isLocked: Boolean,
     isReadOnly: Boolean,
     isFullscreen: Boolean,
+    onToggleLock: () -> Unit,
     onToggleReadOnly: () -> Unit,
     onToggleFullscreen: () -> Unit,
     modifier: Modifier = Modifier,
@@ -40,15 +43,35 @@ fun TopRightCanvasCapsule(
     OneUiGlassSurface(
         shape = OneUiShapes.FloatingGlassPill,
         backgroundColor = colors.floatingTopCapsuleGlass,
+        contentAlignment = Alignment.Center,
         hazeState = hazeState,
         borderWidth = 0.75.dp,
         modifier = modifier.height(50.dp)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 6.dp),
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
+            IconButton(
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onToggleLock()
+                },
+                modifier = Modifier.size(48.dp)
+            ) {
+                OneUiIcon(
+                    iconRes = if (isLocked) OneUiIcons.Lock else OneUiIcons.LockOpen,
+                    contentDescription = stringResource(
+                        if (isLocked) R.string.cd_unlock_entry else R.string.cd_lock_entry
+                    ),
+                    tint = if (isLocked) colors.accentSummaryText else colors.textPrimary,
+                    size = 21.dp
+                )
+            }
+
             IconButton(
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)

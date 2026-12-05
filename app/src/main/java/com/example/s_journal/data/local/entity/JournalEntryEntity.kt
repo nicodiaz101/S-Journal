@@ -57,7 +57,10 @@ data class JournalEntryEntity(
     val createdAtEpochMillis: Long,
 
     @ColumnInfo(name = "updated_at_epoch_millis")
-    val updatedAtEpochMillis: Long
+    val updatedAtEpochMillis: Long,
+
+    @ColumnInfo(name = "is_locked", defaultValue = "0")
+    val isLocked: Boolean = false
 ) {
     fun toDomain(): JournalEntrySummary = JournalEntrySummary(
         id = id,
@@ -70,7 +73,8 @@ data class JournalEntryEntity(
         isDeleted = isDeleted,
         deletedAtEpochMillis = deletedAtEpochMillis,
         createdAtEpochMillis = createdAtEpochMillis,
-        updatedAtEpochMillis = updatedAtEpochMillis
+        updatedAtEpochMillis = updatedAtEpochMillis,
+        isLocked = isLocked
     )
 
     companion object {
@@ -85,7 +89,8 @@ data class JournalEntryEntity(
             isDeleted = entry.isDeleted,
             deletedAtEpochMillis = entry.deletedAtEpochMillis,
             createdAtEpochMillis = entry.createdAtEpochMillis,
-            updatedAtEpochMillis = entry.updatedAtEpochMillis
+            updatedAtEpochMillis = entry.updatedAtEpochMillis,
+            isLocked = entry.isLocked
         )
     }
 }

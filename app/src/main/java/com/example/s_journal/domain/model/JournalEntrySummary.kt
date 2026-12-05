@@ -14,5 +14,6 @@ data class JournalEntrySummary(
     val isDeleted: Boolean,
     val deletedAtEpochMillis: Long?,
     val createdAtEpochMillis: Long,
-    val updatedAtEpochMillis: Long
+    val updatedAtEpochMillis: Long,
+    val isLocked: Boolean = false
 )

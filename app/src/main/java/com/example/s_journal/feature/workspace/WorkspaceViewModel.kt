@@ -64,9 +64,14 @@ data class WorkspaceUiState(
     val canRedo: Boolean = false,
     val isReadOnly: Boolean = false,
     val isFullscreen: Boolean = false,
+    val isCurrentEntryLocked: Boolean = false,
+    val isCurrentEntryUnlocked: Boolean = false,
     val preferences: UserPreferences = UserPreferences(),
     val errorMessage: String? = null
-)
+) {
+    val isContentHiddenByLock: Boolean
+        get() = isCurrentEntryLocked && !isCurrentEntryUnlocked
+}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -340,6 +345,8 @@ class WorkspaceViewModel @Inject constructor(
                 externalLoadVersion = it.externalLoadVersion + 1L,
                 canUndo = false,
                 canRedo = false,
+                isCurrentEntryLocked = false,
+                isCurrentEntryUnlocked = false,
                 pageTemplate = it.preferences.defaultTemplate
             )
         }
@@ -367,7 +374,10 @@ class WorkspaceViewModel @Inject constructor(
         loadEntryFor(state.activeJournalId, state.selectedDate)
     }
 
-    private fun loadEntryFor(journalId: String, date: LocalDate) {
+    fun unlockCurrentEntry() {
+        val state = _uiState.value
+        val journalId = state.activeJournalId
+        val date = state.selectedDate
         loadJob?.cancel()
         loadJob = viewModelScope.launch(ioDispatcher) {
             val loaded = ioMutex.withLock {
@@ -380,7 +390,7 @@ class WorkspaceViewModel @Inject constructor(
                     }
                     entry to strokes
                 }.getOrElse { e ->
-                    Log.e("SJournal", "Failed to load entry for $journalId / $date", e)
+                    Log.e("SJournal", "Failed to unlock entry for $journalId / $date", e)
                     _uiState.update { it.copy(errorMessage = e.localizedMessage) }
                     null to emptyList()
                 }
@@ -396,6 +406,166 @@ class WorkspaceViewModel @Inject constructor(
                         hasStrokes = strokes.isNotEmpty(),
                         externalLoadVersion = it.externalLoadVersion + 1L,
                         pageTemplate = entry?.template ?: it.preferences.defaultTemplate,
+                        isCurrentEntryLocked = entry?.isLocked == true,
+                        isCurrentEntryUnlocked = entry?.isLocked == true,
+                        canUndo = false,
+                        canRedo = false,
+                        errorMessage = null
+                    )
+                }
+            }
+        }
+    }
+
+    fun lockCurrentEntryNow() {
+        val state = _uiState.value
+        if (!state.isCurrentEntryLocked) return
+        flushPendingSaveInternal()
+        _uiState.update {
+            it.copy(
+                strokes = emptyList(),
+                externalLoadVersion = it.externalLoadVersion + 1L,
+                isCurrentEntryUnlocked = false,
+                canUndo = false,
+                canRedo = false
+            )
+        }
+    }
+
+    fun setCurrentEntryLocked(locked: Boolean) {
+        val state = _uiState.value
+        val journalId = state.activeJournalId
+        val date = state.selectedDate
+        val strokesToPersist = state.strokes
+        val template = state.pageTemplate
+
+        saveDebounceJob?.cancel()
+        pendingSave = null
+
+        if (locked) {
+            _uiState.update {
+                it.copy(
+                    isCurrentEntryLocked = true,
+                    isCurrentEntryUnlocked = false,
+                    strokes = emptyList(),
+                    externalLoadVersion = it.externalLoadVersion + 1L,
+                    canUndo = false,
+                    canRedo = false
+                )
+            }
+            viewModelScope.launch(ioDispatcher) {
+                ioMutex.withLock {
+                    runCatching {
+                        val existing = entryRepository.getActiveEntrySync(journalId, date)
+                        val entryId = existing?.id ?: UUID.randomUUID().toString()
+                        val relativePath = if (strokesToPersist.isNotEmpty()) {
+                            strokeFileRepository.saveStrokes(journalId, entryId, strokesToPersist)
+                        } else {
+                            existing?.strokeDataPath.orEmpty()
+                        }
+                        val now = clock.millis()
+                        val updated = JournalEntrySummary(
+                            id = entryId,
+                            journalId = journalId,
+                            date = date,
+                            template = existing?.template ?: template,
+                            strokeDataPath = relativePath,
+                            strokeCount = strokesToPersist.size,
+                            isFavorite = existing?.isFavorite ?: false,
+                            isDeleted = false,
+                            deletedAtEpochMillis = null,
+                            createdAtEpochMillis = existing?.createdAtEpochMillis ?: now,
+                            updatedAtEpochMillis = now,
+                            isLocked = true
+                        )
+                        entryRepository.upsertEntry(updated)
+                        if (_uiState.value.activeJournalId == journalId &&
+                            _uiState.value.selectedDate == date
+                        ) {
+                            _uiState.update { it.copy(currentEntryId = entryId, errorMessage = null) }
+                        }
+                    }.onFailure { e ->
+                        Log.e("SJournal", "Failed to lock entry for $journalId/$date", e)
+                        _uiState.update { it.copy(errorMessage = e.localizedMessage) }
+                    }
+                }
+            }
+        } else {
+            val knownEntryId = state.currentEntryId
+            _uiState.update {
+                it.copy(
+                    isCurrentEntryLocked = false,
+                    isCurrentEntryUnlocked = false
+                )
+            }
+            viewModelScope.launch(ioDispatcher) {
+                ioMutex.withLock {
+                    runCatching {
+                        val existing = entryRepository.getActiveEntrySync(journalId, date)
+                        val targetId = knownEntryId ?: existing?.id
+                        if (existing != null && existing.strokeCount == 0 && existing.strokeDataPath.isBlank()) {
+                            entryRepository.permanentlyDelete(existing.id)
+                            if (_uiState.value.activeJournalId == journalId &&
+                                _uiState.value.selectedDate == date
+                            ) {
+                                _uiState.update { it.copy(currentEntryId = null) }
+                            }
+                        } else if (targetId != null) {
+                            entryRepository.setLocked(
+                                entryId = targetId,
+                                isLocked = false,
+                                updatedAtEpochMillis = clock.millis()
+                            )
+                        }
+                    }.onFailure { e ->
+                        Log.e("SJournal", "Failed to remove lock for $journalId/$date", e)
+                        _uiState.update { it.copy(errorMessage = e.localizedMessage) }
+                    }
+                }
+            }
+        }
+    }
+
+    fun relockProtectedEntries() {
+        val state = _uiState.value
+        if (state.isCurrentEntryLocked && state.isCurrentEntryUnlocked) {
+            lockCurrentEntryNow()
+        }
+    }
+
+    private fun loadEntryFor(journalId: String, date: LocalDate) {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch(ioDispatcher) {
+            val loaded = ioMutex.withLock {
+                runCatching {
+                    val entry = entryRepository.getActiveEntrySync(journalId, date)
+                    val locked = entry?.isLocked == true
+                    val strokes = if (!locked && entry != null && entry.strokeDataPath.isNotBlank()) {
+                        strokeFileRepository.loadStrokes(entry.strokeDataPath)
+                    } else {
+                        emptyList()
+                    }
+                    entry to strokes
+                }.getOrElse { e ->
+                    Log.e("SJournal", "Failed to load entry for $journalId / $date", e)
+                    _uiState.update { it.copy(errorMessage = e.localizedMessage) }
+                    null to emptyList()
+                }
+            }
+
+            val current = _uiState.value
+            if (current.activeJournalId == journalId && current.selectedDate == date) {
+                val (entry, strokes) = loaded
+                val locked = entry?.isLocked == true
+                _uiState.update {
+                    it.copy(
+                        currentEntryId = entry?.id,
+                        strokes = if (locked) emptyList() else strokes,
+                        hasStrokes = if (locked) (entry?.strokeCount ?: 0) > 0 else strokes.isNotEmpty(),
+                        externalLoadVersion = it.externalLoadVersion + 1L,
+                        pageTemplate = entry?.template ?: it.preferences.defaultTemplate,
+                        isCurrentEntryLocked = locked,
+                        isCurrentEntryUnlocked = false,
                         canUndo = false,
                         canRedo = false,
                         errorMessage = null
@@ -415,10 +585,22 @@ class WorkspaceViewModel @Inject constructor(
                             if (existing.strokeDataPath.isNotBlank()) {
                                 strokeFileRepository.deleteStrokes(existing.strokeDataPath)
                             }
-                            entryRepository.permanentlyDelete(existing.id)
+                            if (existing.isLocked) {
+                                entryRepository.upsertEntry(
+                                    existing.copy(
+                                        template = payload.template,
+                                        strokeDataPath = "",
+                                        strokeCount = 0,
+                                        updatedAtEpochMillis = clock.millis()
+                                    )
+                                )
+                            } else {
+                                entryRepository.permanentlyDelete(existing.id)
+                            }
                         }
                         if (_uiState.value.activeJournalId == payload.journalId &&
-                            _uiState.value.selectedDate == payload.date
+                            _uiState.value.selectedDate == payload.date &&
+                            existing?.isLocked != true
                         ) {
                             _uiState.update { it.copy(currentEntryId = null) }
                         }
@@ -441,7 +623,8 @@ class WorkspaceViewModel @Inject constructor(
                             isDeleted = false,
                             deletedAtEpochMillis = null,
                             createdAtEpochMillis = existing?.createdAtEpochMillis ?: now,
-                            updatedAtEpochMillis = now
+                            updatedAtEpochMillis = now,
+                            isLocked = existing?.isLocked ?: false
                         )
                         entryRepository.upsertEntry(updated)
                         if (_uiState.value.activeJournalId == payload.journalId &&

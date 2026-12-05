@@ -65,7 +65,9 @@ class StrokeProcessor {
         pointerIndex: Int = 0,
         outPoints: MutableList<StrokePoint>,
         minDistancePx: Float = DEFAULT_MIN_DISTANCE_PX,
-        forceIncludeCurrent: Boolean = false
+        forceIncludeCurrent: Boolean = false,
+        transformX: (Float) -> Float = { it },
+        transformY: (Float) -> Float = { it }
     ): Int {
         var added = 0
         val historySize = event.historySize
@@ -74,8 +76,8 @@ class StrokeProcessor {
             val last = outPoints.lastOrNull()
             val point = filterAndSmoothPoint(
                 lastPoint = last,
-                rawX = event.getHistoricalX(pointerIndex, i),
-                rawY = event.getHistoricalY(pointerIndex, i),
+                rawX = transformX(event.getHistoricalX(pointerIndex, i)),
+                rawY = transformY(event.getHistoricalY(pointerIndex, i)),
                 rawPressure = event.getHistoricalPressure(pointerIndex, i),
                 rawTilt = event.getHistoricalAxisValue(MotionEvent.AXIS_TILT, pointerIndex, i),
                 timestamp = event.getHistoricalEventTime(i),
@@ -91,8 +93,8 @@ class StrokeProcessor {
         val last = outPoints.lastOrNull()
         val currentPoint = filterAndSmoothPoint(
             lastPoint = last,
-            rawX = event.getX(pointerIndex),
-            rawY = event.getY(pointerIndex),
+            rawX = transformX(event.getX(pointerIndex)),
+            rawY = transformY(event.getY(pointerIndex)),
             rawPressure = event.getPressure(pointerIndex),
             rawTilt = event.getAxisValue(MotionEvent.AXIS_TILT, pointerIndex),
             timestamp = event.eventTime,

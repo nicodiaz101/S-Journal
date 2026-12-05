@@ -85,4 +85,13 @@ interface JournalEntryDao {
 
     @Query("DELETE FROM journal_entries WHERE is_deleted = 1")
     suspend fun clearAllTrash()
+
+    @Query(
+        """
+        UPDATE journal_entries
+        SET is_locked = :isLocked, updated_at_epoch_millis = :updatedAtEpochMillis
+        WHERE id = :entryId
+        """
+    )
+    suspend fun setLocked(entryId: String, isLocked: Boolean, updatedAtEpochMillis: Long)
 }
