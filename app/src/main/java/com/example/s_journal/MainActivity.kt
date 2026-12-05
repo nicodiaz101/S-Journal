@@ -12,6 +12,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.s_journal.core.designsystem.theme.OneUiTheme
 import com.example.s_journal.domain.model.AppThemeMode
+import com.example.s_journal.feature.journals.ManageJournalsDialog
+import com.example.s_journal.feature.settings.SettingsPopoverSheet
+import com.example.s_journal.feature.trash.TrashContentView
 import com.example.s_journal.feature.workspace.JournalWorkspaceScreen
 import com.example.s_journal.feature.workspace.WorkspaceViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -39,7 +42,23 @@ class MainActivity : ComponentActivity() {
             }
 
             OneUiTheme(darkTheme = darkTheme) {
-                JournalWorkspaceScreen(viewModel = workspaceViewModel)
+                JournalWorkspaceScreen(
+                    viewModel = workspaceViewModel,
+                    trashContent = { _, _, _ ->
+                        TrashContentView(
+                            onRestoredEntry = { workspaceViewModel.refreshActiveEntry() }
+                        )
+                    },
+                    settingsOverlay = { isTablet, onDismiss, _ ->
+                        SettingsPopoverSheet(
+                            isTablet = isTablet,
+                            onDismissRequest = onDismiss
+                        )
+                    },
+                    manageJournalsDialog = { onDismiss ->
+                        ManageJournalsDialog(onDismissRequest = onDismiss)
+                    }
+                )
             }
         }
     }

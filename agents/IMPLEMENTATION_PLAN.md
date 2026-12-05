@@ -155,14 +155,14 @@
 
 ## FASE 5 — Ventana Flotante de Ajustes, Vista Papelera y Gestión de Diarios
 
-### [ ] Tarea 5.1: Implementar `SettingsPopoverSheet` y `SettingsViewModel`
+### [x] Tarea 5.1: Implementar `SettingsPopoverSheet` y `SettingsViewModel`
 - **Archivos Objetivo:**
   - `feature/settings/SettingsPopoverSheet.kt`, `feature/settings/SettingsViewModel.kt`
 - **Detalles de Implementación:**
   - Inspeccionar `New Prototype/Screenshot_20261205_175617_Samsung Notes.jpg` y replicar su geometría, tipografía y colores al milímetro (`392.dp` ancho en tablet, anclado arriba a la izquierda sobre el sidebar, fondo `#010101`, borde `1.dp` `#3D3D3D`, tarjetas `#171719`, textos de valor en `#5F8FF5`, `OneUiSwitch` en `#377AFF`).
   - Conectar enlace directo a Ajustes del S Pen de Samsung (`SpenSystemIntents.openSamsungSpenSettings(context)`).
 
-### [ ] Tarea 5.2: Implementar `TrashContentView` y `ManageJournalsDialog`
+### [x] Tarea 5.2: Implementar `TrashContentView` y `ManageJournalsDialog`
 - **Archivos Objetivo:**
   - `feature/trash/TrashContentView.kt`, `feature/trash/TrashViewModel.kt`
   - `feature/journals/ManageJournalsDialog.kt`, `feature/journals/ManageJournalsViewModel.kt`
@@ -174,7 +174,7 @@
 
 ## FASE 6 — Integraciones de Sistema One UI 9, Localización EN/ES y Guardrails Finales
 
-### [ ] Tarea 6.1: Integrar Quick Settings Tile, Shortcuts S Pen y Flags Multi-Window/DeX
+### [x] Tarea 6.1: Integrar Quick Settings Tile, Shortcuts S Pen y Flags Multi-Window/DeX
 - **Archivos Objetivo:**
   - `system/tile/TodayJournalTileService.kt`
   - `system/spen/SpenSystemIntents.kt`
@@ -183,7 +183,7 @@
 - **Detalles de Implementación:**
   - Registrar `TodayJournalTileService` (`BIND_QUICK_SETTINGS_TILE`), `shortcuts.xml`, `enableOnBackInvokedCallback="true"`, y metadatos Samsung Multi-Window / PenWindow / DeX keepalive sin agregar ningún permiso de red.
 
-### [ ] Tarea 6.2: Blindar `ProjectGuardrailsTest`, Traducciones EN/ES y QA Final
+### [x] Tarea 6.2: Blindar `ProjectGuardrailsTest`, Traducciones EN/ES y QA Final
 - **Archivos Objetivo:**
   - `app/src/main/res/values/strings.xml`, `app/src/main/res/values-es/strings.xml`
   - `app/src/test/java/com/example/s_journal/architecture/ProjectGuardrailsTest.kt`

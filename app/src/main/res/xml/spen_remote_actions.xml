@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<remote-actions version="1.0">
+    <action
+        id="today_page"
+        label="@string/shortcut_today_short"
+        priority="1"
+        trigger_key="PAGE_DOWN" />
+</remote-actions>
