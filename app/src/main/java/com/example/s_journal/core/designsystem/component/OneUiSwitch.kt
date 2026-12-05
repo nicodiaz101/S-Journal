@@ -53,7 +53,7 @@ fun OneUiSwitch(
         label = "OneUiSwitchThumb"
     )
     val thumbOffsetX by animateDpAsState(
-        targetValue = if (checked) 16.dp else 0.dp,
+        targetValue = if (checked) 18.dp else 0.dp,
         animationSpec = AnimationTokens.snappySpring(),
         label = "OneUiSwitchOffset"
     )
@@ -75,7 +75,7 @@ fun OneUiSwitch(
     ) {
         Box(
             modifier = Modifier
-                .size(width = 36.dp, height = 20.dp)
+                .size(width = 40.dp, height = 22.dp)
                 .clip(CircleShape)
                 .background(trackColor)
                 .padding(2.5.dp),
@@ -84,7 +84,7 @@ fun OneUiSwitch(
             Box(
                 modifier = Modifier
                     .offset(x = thumbOffsetX)
-                    .size(15.dp)
+                    .size(17.dp)
                     .clip(CircleShape)
                     .background(thumbColor)
             )

@@ -157,7 +157,7 @@ fun JournalWorkspaceScreen(
                                 onSelectTrash = viewModel::selectTrash,
                                 onSelectJournal = viewModel::selectJournal,
                                 onManageJournalsClick = { showManageJournals = true },
-                                hazeState = hazeState
+                                hazeState = null
                             )
                         } else {
                             OneUiSlimRailCapsule(
@@ -171,7 +171,7 @@ fun JournalWorkspaceScreen(
                                 onDateSelected = viewModel::selectDate,
                                 onSelectTrash = viewModel::selectTrash,
                                 onSelectJournal = viewModel::selectJournal,
-                                hazeState = hazeState
+                                hazeState = null
                             )
                         }
                     }
@@ -188,7 +188,7 @@ fun JournalWorkspaceScreen(
                         onDateSelected = viewModel::selectDate,
                         onSelectTrash = viewModel::selectTrash,
                         onSelectJournal = viewModel::selectJournal,
-                        hazeState = hazeState
+                        hazeState = null
                     )
                 }
             }
@@ -245,7 +245,7 @@ fun JournalWorkspaceScreen(
                                 .fillMaxWidth()
                                 .align(Alignment.TopCenter)
                                 .statusBarsPadding()
-                                .padding(top = 24.dp, start = 24.dp, end = 24.dp)
+                                .padding(top = 24.dp, start = 116.dp, end = 116.dp)
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
@@ -280,7 +280,7 @@ fun JournalWorkspaceScreen(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .statusBarsPadding()
-                            .padding(top = 12.dp, end = 16.dp)
+                            .padding(top = 10.dp, end = 12.dp)
                             .alpha(chromeAlpha)
                     )
 
@@ -317,7 +317,7 @@ fun JournalWorkspaceScreen(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding()
-                            .padding(bottom = 16.dp, start = 12.dp, end = 12.dp)
+                            .padding(bottom = 10.dp, start = 12.dp, end = 12.dp)
                     ) {
                         FloatingSpenPill(
                             selectedTool = uiState.currentTool,

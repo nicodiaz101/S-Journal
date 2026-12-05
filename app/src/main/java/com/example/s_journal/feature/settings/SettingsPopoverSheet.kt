@@ -86,6 +86,7 @@ fun SettingsPopoverSheet(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .then(if (isTablet) Modifier.background(colors.scrim) else Modifier)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -101,8 +102,8 @@ fun SettingsPopoverSheet(
                 modifier = Modifier
                     .statusBarsPadding()
                     .navigationBarsPadding()
-                    .padding(start = 10.dp, top = 10.dp, bottom = 16.dp)
-                    .width(392.dp)
+                    .padding(start = 10.dp, top = 10.dp, bottom = 14.dp)
+                    .width(400.dp)
                     .heightIn(max = 680.dp)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -114,7 +115,7 @@ fun SettingsPopoverSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 8.dp),
+                            .padding(start = 22.dp, end = 12.dp, top = 20.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -245,11 +246,12 @@ private fun SettingsBodyList(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val colors = OneUiTheme.colors
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .padding(horizontal = 14.dp, vertical = 4.dp)
     ) {
         // Section 1: Writing & S Pen
         OneUiSectionSubheader(title = stringResource(R.string.settings_section_writing))
@@ -283,6 +285,7 @@ private fun SettingsBodyList(
             OneUiSettingsActionRow(
                 title = stringResource(R.string.settings_spen_system_title),
                 summary = stringResource(R.string.settings_spen_system_summary),
+                summaryColor = colors.textSecondary,
                 onClick = { SpenSystemIntents.openSamsungSpenSettings(context) }
             )
         }
@@ -309,12 +312,14 @@ private fun SettingsBodyList(
             OneUiSettingsActionRow(
                 title = stringResource(R.string.settings_trash_retention_title),
                 summary = stringResource(R.string.settings_trash_retention_summary),
+                summaryColor = colors.textSecondary,
                 onClick = {}
             )
             OneUiSettingsDivider()
             OneUiSettingsActionRow(
                 title = stringResource(R.string.settings_about_title),
                 summary = stringResource(R.string.settings_about_summary),
+                summaryColor = colors.textSecondary,
                 onClick = {}
             )
         }

@@ -104,7 +104,7 @@ fun OneUiExpandedSidebarCapsule(
 
     OneUiGlassSurface(
         shape = OneUiShapes.SidebarCapsule,
-        backgroundColor = colors.sidebarGlass,
+        backgroundColor = if (hazeState != null) colors.sidebarGlass else colors.sidebarDockedBg,
         hazeState = hazeState,
         borderWidth = 0.75.dp,
         modifier = modifier
@@ -119,8 +119,11 @@ fun OneUiExpandedSidebarCapsule(
                 title = headerTitle,
                 subtitle = headerSubtitle,
                 initialExpanded = true,
-                collapsedHeight = 52.dp,
-                expandedHeight = 128.dp,
+                collapsedHeight = 60.dp,
+                expandedHeight = 144.dp,
+                expandedTitleStyle = typography.sidebarViewingTitle,
+                topBarTopPadding = 6.dp,
+                topBarHorizontalPadding = 10.dp,
                 leadingAction = {
                     IconButton(
                         onClick = {
@@ -133,7 +136,7 @@ fun OneUiExpandedSidebarCapsule(
                             iconRes = OneUiIcons.Drawer,
                             contentDescription = stringResource(R.string.cd_toggle_sidebar),
                             tint = colors.textPrimary,
-                            size = 20.dp
+                            size = 21.dp
                         )
                     }
                 },
@@ -172,7 +175,7 @@ fun OneUiExpandedSidebarCapsule(
                         onNextMonth = onNextMonth
                     )
 
-                    OneUiDottedDivider()
+                    OneUiDottedDivider(horizontalPadding = 20.dp, verticalPadding = 10.dp)
 
                     // Trash Row (matching Samsung Notes 173857)
                     SidebarNavRow(
@@ -187,7 +190,7 @@ fun OneUiExpandedSidebarCapsule(
                         }
                     )
 
-                    OneUiDottedDivider()
+                    OneUiDottedDivider(horizontalPadding = 20.dp, verticalPadding = 10.dp)
 
                     // Journals List (`Default journal`, `Job`, etc.)
                     journals.forEach { journal ->
@@ -211,13 +214,14 @@ fun OneUiExpandedSidebarCapsule(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 42.dp, vertical = 14.dp),
+                    .padding(horizontal = 44.dp, vertical = 0.dp)
+                    .padding(top = 12.dp, bottom = 18.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .defaultMinSize(minHeight = 40.dp)
+                        .defaultMinSize(minHeight = 42.dp)
                         .clip(CircleShape)
                         .background(colors.sidebarManagePill)
                         .clickable(
@@ -263,7 +267,7 @@ fun OneUiSlimRailCapsule(
 
     OneUiGlassSurface(
         shape = OneUiShapes.SidebarCapsule,
-        backgroundColor = colors.sidebarGlass,
+        backgroundColor = if (hazeState != null) colors.sidebarGlass else colors.sidebarDockedBg,
         hazeState = hazeState,
         borderWidth = 0.75.dp,
         modifier = modifier
@@ -276,7 +280,7 @@ fun OneUiSlimRailCapsule(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(vertical = 8.dp),
+                .padding(top = 6.dp, bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             IconButton(
@@ -290,7 +294,7 @@ fun OneUiSlimRailCapsule(
                     iconRes = OneUiIcons.Drawer,
                     contentDescription = stringResource(R.string.cd_toggle_sidebar),
                     tint = colors.textPrimary,
-                    size = 20.dp
+                    size = 21.dp
                 )
             }
 
@@ -360,21 +364,21 @@ private fun SidebarNavRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
-            .defaultMinSize(minHeight = 46.dp)
+            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .defaultMinSize(minHeight = 48.dp)
             .clip(OneUiShapes.SidebarItemActive)
             .background(if (isSelected) colors.sidebarItemActive else Color.Transparent)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         OneUiIcon(
             iconRes = iconRes,
             contentDescription = null,
             tint = iconTint,
-            size = 20.dp
+            size = 22.dp
         )
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(14.dp))
         Text(
             text = label,
             style = if (isSelected) typography.listItemTitleSelected else typography.listItemTitle,
@@ -422,7 +426,7 @@ private fun SlimRailIconTile(
                 iconRes = iconRes,
                 contentDescription = contentDescription,
                 tint = iconTint,
-                size = 20.dp
+                size = 21.dp
             )
         }
     }

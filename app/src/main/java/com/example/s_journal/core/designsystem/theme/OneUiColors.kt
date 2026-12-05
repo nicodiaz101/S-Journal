@@ -8,6 +8,7 @@ object OneUiPalette {
     val CanvasPaperDark = Color(0xFF030303)
     val CanvasSurroundDark = Color(0xFF2F2F31)
     val SidebarGlassDark = Color(0xDB3A3A3C) // #3A3A3C @ ~86% for Haze glass
+    val SidebarDockedBgDark = Color(0xFF363638)
     val SidebarItemActiveDark = Color(0xFF4E4E50)
     val RailIconActivePillDark = Color(0xFFFCFCFE)
     val RailIconActiveTintDark = Color(0xFF010101)
@@ -17,6 +18,8 @@ object OneUiPalette {
     val FloatingTopCapsuleGlassDark = Color(0xD11E1E20) // #1E1E20 @ ~82%
     val FloatingGlassBorderDark = Color(0xFF2E2E32)
     val ToolbarActiveToolCircleDark = Color(0xFF515151)
+    val ToolbarSeparatorDark = Color(0xFF424248)
+    val HighlighterDefaultAccentDark = Color(0xFFF5B700)
     val PopoverWindowBgDark = Color(0xFF010101)
     val PopoverWindowBorderDark = Color(0xFF3D3D3D)
     val SettingsCardGroupBgDark = Color(0xFF171719)
@@ -43,6 +46,7 @@ object OneUiPalette {
     val CanvasPaperLight = Color(0xFFFCFCFD)
     val CanvasSurroundLight = Color(0xFFE6E6EA)
     val SidebarGlassLight = Color(0xE0EAEAEF) // #EAEAEF @ ~88%
+    val SidebarDockedBgLight = Color(0xFFEAEAEF)
     val SidebarItemActiveLight = Color(0xFFDADAE2)
     val RailIconActivePillLight = Color(0xFF1C1C1E)
     val RailIconActiveTintLight = Color(0xFFFFFFFF)
@@ -52,6 +56,8 @@ object OneUiPalette {
     val FloatingTopCapsuleGlassLight = Color(0xD9EFEFF4)
     val FloatingGlassBorderLight = Color(0xFFDCDCE3)
     val ToolbarActiveToolCircleLight = Color(0xFFD8D8E0)
+    val ToolbarSeparatorLight = Color(0xFFCFCFD6)
+    val HighlighterDefaultAccentLight = Color(0xFFE5A400)
     val PopoverWindowBgLight = Color(0xFFF4F4F6)
     val PopoverWindowBorderLight = Color(0xFFD4D4DC)
     val SettingsCardGroupBgLight = Color(0xFFFFFFFF)

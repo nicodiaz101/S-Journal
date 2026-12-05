@@ -3,13 +3,13 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Filled spiral-notch journal icon (active item in Samsung Notes) -->
+    <!-- Filled spiral-notch journal icon with crisp binding separation -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M7.5,4 L16.8,4 A2.4,2.4 0 0 1 19.2,6.4 L19.2,17.6 A2.4,2.4 0 0 1 16.8,20 L7.5,20 A2.2,2.2 0 0 1 5.3,17.8 L5.3,6.2 A2.2,2.2 0 0 1 7.5,4 Z" />
+        android:pathData="M9.6,4.0 L16.8,4.0 A2.4,2.4 0 0 1 19.2,6.4 L19.2,17.6 A2.4,2.4 0 0 1 16.8,20.0 L9.6,20.0 A2.2,2.2 0 0 1 7.4,17.8 L7.4,6.2 A2.2,2.2 0 0 1 9.6,4.0 Z" />
     <path
-        android:pathData="M4.0,8.2L6.6,8.2M4.0,12.0L6.6,12.0M4.0,15.8L6.6,15.8"
-        android:strokeWidth="1.8"
+        android:pathData="M4.4,8.2L6.2,8.2M4.4,12.0L6.2,12.0M4.4,15.8L6.2,15.8"
+        android:strokeWidth="1.75"
         android:strokeColor="#FFFFFFFF"
         android:strokeLineCap="round" />
 </vector>

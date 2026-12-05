@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.s_journal.core.designsystem.theme.OneUiShapes
@@ -73,7 +74,8 @@ fun OneUiSettingsActionRow(
     title: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    summary: String? = null
+    summary: String? = null,
+    summaryColor: Color = OneUiTheme.colors.accentSummaryText
 ) {
     val colors = OneUiTheme.colors
     val typography = OneUiTheme.typography
@@ -96,7 +98,7 @@ fun OneUiSettingsActionRow(
             Text(
                 text = summary,
                 style = typography.listItemSummary,
-                color = colors.accentSummaryText
+                color = summaryColor
             )
         }
     }
@@ -108,7 +110,8 @@ fun OneUiSettingsSwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    summary: String? = null
+    summary: String? = null,
+    summaryColor: Color = OneUiTheme.colors.textSecondary
 ) {
     val colors = OneUiTheme.colors
     val typography = OneUiTheme.typography
@@ -132,7 +135,7 @@ fun OneUiSettingsSwitchRow(
                 Text(
                     text = summary,
                     style = typography.listItemSummary,
-                    color = colors.accentSummaryText
+                    color = summaryColor
                 )
             }
         }

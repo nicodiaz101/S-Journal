@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -16,11 +17,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -42,8 +45,11 @@ fun OneUiCollapsingHeaderContainer(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     initialExpanded: Boolean = true,
-    collapsedHeight: Dp = 52.dp,
+    collapsedHeight: Dp = 60.dp,
     expandedHeight: Dp = 152.dp,
+    expandedTitleStyle: TextStyle = OneUiTheme.typography.expandedViewingTitle,
+    topBarTopPadding: Dp = 6.dp,
+    topBarHorizontalPadding: Dp = 10.dp,
     leadingAction: @Composable () -> Unit = {},
     trailingActions: @Composable RowScope.() -> Unit = {},
     content: @Composable (Modifier) -> Unit
@@ -101,35 +107,45 @@ fun OneUiCollapsingHeaderContainer(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(headerHeight)
+                .clipToBounds()
         ) {
-            // Centered Expanded Viewing Area Title + Subtitle
-            if (fraction > 0.05f) {
-                Column(
+            // Centered Expanded Viewing Area Title + Subtitle strictly below the top bar zone
+            if (fraction > 0.35f) {
+                Box(
                     modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(horizontal = 20.dp)
-                        .alpha(((fraction - 0.15f) / 0.85f).coerceIn(0f, 1f)),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = title,
-                        style = typography.expandedViewingTitle,
-                        color = colors.textPrimary,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (!subtitle.isNullOrBlank()) {
-                        Text(
-                            text = subtitle,
-                            style = typography.listItemSummary,
-                            color = colors.textSecondary,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = 4.dp)
+                        .fillMaxSize()
+                        .padding(
+                            top = (collapsedHeight - 4.dp).coerceAtLeast(0.dp),
+                            start = 20.dp,
+                            end = 20.dp,
+                            bottom = 12.dp
                         )
+                        .alpha(((fraction - 0.35f) / 0.65f).coerceIn(0f, 1f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = title,
+                            style = expandedTitleStyle,
+                            color = colors.textPrimary,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (!subtitle.isNullOrBlank()) {
+                            Text(
+                                text = subtitle,
+                                style = typography.listItemSummary,
+                                color = colors.textSecondary,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -138,9 +154,13 @@ fun OneUiCollapsingHeaderContainer(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(collapsedHeight)
-                    .align(Alignment.TopCenter)
-                    .padding(horizontal = 6.dp),
+                    .padding(
+                        top = topBarTopPadding,
+                        start = topBarHorizontalPadding,
+                        end = topBarHorizontalPadding
+                    )
+                    .height((collapsedHeight - topBarTopPadding).coerceAtLeast(48.dp))
+                    .align(Alignment.TopCenter),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 leadingAction()
@@ -149,7 +169,7 @@ fun OneUiCollapsingHeaderContainer(
                     modifier = Modifier
                         .weight(1f)
                         .padding(horizontal = 6.dp)
-                        .alpha((1f - fraction * 1.4f).coerceIn(0f, 1f))
+                        .alpha((1f - fraction * 1.6f).coerceIn(0f, 1f))
                 ) {
                     Text(
                         text = title,

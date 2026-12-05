@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -95,7 +94,7 @@ fun EmbeddedMonthCalendar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
+            .padding(horizontal = 14.dp)
             .pointerInput(currentMonth) {
                 detectHorizontalDragGestures(
                     onDragEnd = {
@@ -120,7 +119,7 @@ fun EmbeddedMonthCalendar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 8.dp, bottom = 4.dp),
+                .padding(start = 10.dp, end = 0.dp, bottom = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -132,34 +131,49 @@ fun EmbeddedMonthCalendar(
                 color = colors.textPrimary
             )
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onPreviousMonth()
-                    },
-                    modifier = Modifier.size(48.dp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(0.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .clickable(
+                            role = Role.Button,
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onPreviousMonth()
+                            }
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
                     OneUiIcon(
                         iconRes = OneUiIcons.ChevronLeft,
                         contentDescription = stringResource(R.string.calendar_previous_month),
                         tint = colors.textSecondary,
-                        size = 18.dp
+                        size = 16.dp
                     )
                 }
 
-                IconButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onNextMonth()
-                    },
-                    modifier = Modifier.size(48.dp)
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .clickable(
+                            role = Role.Button,
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onNextMonth()
+                            }
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
                     OneUiIcon(
                         iconRes = OneUiIcons.ChevronRight,
                         contentDescription = stringResource(R.string.calendar_next_month),
                         tint = colors.textSecondary,
-                        size = 18.dp
+                        size = 16.dp
                     )
                 }
             }

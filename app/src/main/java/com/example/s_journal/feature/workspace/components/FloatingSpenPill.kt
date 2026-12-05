@@ -92,7 +92,7 @@ fun FloatingSpenPill(
         Row(
             modifier = Modifier
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 10.dp),
+                .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
@@ -119,7 +119,11 @@ fun FloatingSpenPill(
             SpenPillToolButton(
                 tool = SpenTool.HIGHLIGHTER,
                 isSelected = selectedTool == SpenTool.HIGHLIGHTER,
-                inkAccentColor = resolvedInkColor,
+                inkAccentColor = if (selectedTool == SpenTool.HIGHLIGHTER) {
+                    resolvedInkColor
+                } else {
+                    colors.highlighterDefaultAccent
+                },
                 contentDescription = stringResource(R.string.toolbar_tool_highlighter),
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -214,7 +218,7 @@ fun FloatingSpenPill(
                     iconRes = OneUiIcons.Undo,
                     contentDescription = stringResource(R.string.toolbar_undo),
                     tint = if (canUndo) colors.textPrimary else colors.textDisabled,
-                    size = 20.dp
+                    size = 22.dp
                 )
             }
 
@@ -230,7 +234,7 @@ fun FloatingSpenPill(
                     iconRes = OneUiIcons.Redo,
                     contentDescription = stringResource(R.string.toolbar_redo),
                     tint = if (canRedo) colors.textPrimary else colors.textDisabled,
-                    size = 20.dp
+                    size = 22.dp
                 )
             }
 
@@ -248,7 +252,7 @@ fun FloatingSpenPill(
                     iconRes = OneUiIcons.PageTemplate,
                     contentDescription = stringResource(R.string.toolbar_cycle_template),
                     tint = colors.textPrimary,
-                    size = 20.dp
+                    size = 22.dp
                 )
             }
 
@@ -265,7 +269,7 @@ fun FloatingSpenPill(
                     iconRes = OneUiIcons.Trash,
                     contentDescription = stringResource(R.string.canvas_move_to_trash),
                     tint = if (hasEntryToTrash) colors.textPrimary else colors.textDisabled,
-                    size = 20.dp
+                    size = 22.dp
                 )
             }
         }
@@ -311,7 +315,7 @@ private fun SpenPillToolButton(
                 contentDescription = contentDescription,
                 tint = colors.textPrimary,
                 inkAccentColor = inkAccentColor,
-                size = 21.dp,
+                size = 23.dp,
                 modifier = Modifier.scale(scale)
             )
         }
@@ -325,6 +329,6 @@ private fun PillVerticalSeparator() {
             .padding(horizontal = 4.dp)
             .width(1.dp)
             .height(22.dp)
-            .background(OneUiTheme.colors.settingsItemDivider)
+            .background(OneUiTheme.colors.toolbarSeparator)
     )
 }

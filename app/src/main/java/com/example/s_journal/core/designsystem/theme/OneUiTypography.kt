@@ -34,6 +34,13 @@ data class OneUiTypographyTokens(
         lineHeight = 38.sp,
         letterSpacing = (-0.4).sp
     ),
+    val sidebarViewingTitle: TextStyle = TextStyle(
+        fontFamily = OneUiFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+        letterSpacing = (-0.2).sp
+    ),
     val collapsedBarTitle: TextStyle = TextStyle(
         fontFamily = OneUiFontFamily,
         fontWeight = FontWeight.Bold,

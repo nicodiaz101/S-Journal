@@ -42,10 +42,10 @@ fun TopRightCanvasCapsule(
         backgroundColor = colors.floatingTopCapsuleGlass,
         hazeState = hazeState,
         borderWidth = 0.75.dp,
-        modifier = modifier.height(48.dp)
+        modifier = modifier.height(50.dp)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 4.dp),
+            modifier = Modifier.padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
@@ -62,7 +62,7 @@ fun TopRightCanvasCapsule(
                         if (isReadOnly) R.string.canvas_exit_reading_mode else R.string.canvas_enter_reading_mode
                     ),
                     tint = if (isReadOnly) colors.accentSummaryText else colors.textPrimary,
-                    size = 20.dp
+                    size = 21.dp
                 )
             }
 
@@ -79,7 +79,7 @@ fun TopRightCanvasCapsule(
                         if (isFullscreen) R.string.fullscreen_exit else R.string.fullscreen_enter
                     ),
                     tint = colors.textPrimary,
-                    size = 20.dp
+                    size = 21.dp
                 )
             }
         }

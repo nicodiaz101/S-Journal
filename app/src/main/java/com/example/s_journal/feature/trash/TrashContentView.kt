@@ -91,8 +91,8 @@ fun TrashContentView(
             title = stringResource(R.string.trash_title),
             subtitle = stringResource(R.string.trash_subtitle_count, uiState.items.size),
             initialExpanded = true,
-            collapsedHeight = 56.dp,
-            expandedHeight = 168.dp,
+            collapsedHeight = 60.dp,
+            expandedHeight = 172.dp,
             trailingActions = {
                 if (uiState.items.isNotEmpty()) {
                     Box(
