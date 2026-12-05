@@ -14,7 +14,7 @@
 
 ## FASE 0 — Rescate del Motor S Pen y Limpieza Total de v1
 
-### [ ] Tarea 0.1: Aislar el motor S Pen en `core/ink/` y eliminar todo el código legado v1
+### [x] Tarea 0.1: Aislar el motor S Pen en `core/ink/` y eliminar todo el código legado v1
 - **Archivos a rescatar (mover y actualizar `package` a `com.example.s_journal.core.ink.*`):**
   - `ui/canvas/model/StrokePoint.kt` → `core/ink/model/StrokePoint.kt`
   - `ui/canvas/model/Stroke.kt` → `core/ink/model/Stroke.kt`
@@ -35,7 +35,7 @@
 
 ## FASE 1 — Dependencias, Sistema de Diseño One UI 9, Tipografía `sec`, `Haze` e Íconos
 
-### [ ] Tarea 1.1: Configurar Version Catalog (`libs.versions.toml`) y `app/build.gradle.kts`
+### [x] Tarea 1.1: Configurar Version Catalog (`libs.versions.toml`) y `app/build.gradle.kts`
 - **Archivos Objetivo:** `gradle/libs.versions.toml`, `app/build.gradle.kts`
 - **Detalles de Implementación:**
   - Añadir `androidx.datastore:datastore-preferences:1.1.7` (o última estable en caché/Maven) y `dev.chrisbanes.haze:haze:2.1.0` (verificar artefactos exactos de Haze 2.x). **No** agregar `io.github.oneuiproject:icons` (antiguo One UI 5/6).
@@ -43,7 +43,7 @@
 - **Criterio de Aceptación:**
   - Sincronización y compilación limpia sin `gson` ni `material-icons-extended`.
 
-### [ ] Tarea 1.2: Implementar Tokens One UI 9 (`OneUiColors`, `OneUiTypography`, `SquircleShape`, `OneUiTheme`)
+### [x] Tarea 1.2: Implementar Tokens One UI 9 (`OneUiColors`, `OneUiTypography`, `SquircleShape`, `OneUiTheme`)
 - **Archivos Objetivo:**
   - `app/src/main/java/com/example/s_journal/core/designsystem/theme/OneUiColors.kt`
   - `app/src/main/java/com/example/s_journal/core/designsystem/theme/OneUiTypography.kt`
@@ -57,7 +57,7 @@
 - **Criterio de Aceptación:**
   - Tests unitarios de `SquircleShape` y compilación en verde.
 
-### [ ] Tarea 1.3: Crear el Pack Propio de 18 Vectores One UI 9 (`res/drawable/ic_oui_*.xml`) y Wrapper `OneUiIcon`
+### [x] Tarea 1.3: Crear el Pack Propio de 18 Vectores One UI 9 (`res/drawable/ic_oui_*.xml`) y Wrapper `OneUiIcon`
 - **Archivos Objetivo:**
   - `app/src/main/res/drawable/ic_oui_drawer.xml`, `ic_oui_settings.xml`, `ic_oui_journal_outline.xml`, `ic_oui_journal_filled.xml`, `ic_oui_trash.xml`, `ic_oui_chevron_left.xml`, `ic_oui_chevron_right.xml`, `ic_oui_more_vert.xml`, `ic_oui_add.xml`, `ic_oui_check.xml`, `ic_oui_reading_mode.xml`, `ic_oui_edit_mode.xml`, `ic_oui_fullscreen.xml`, `ic_oui_fullscreen_exit.xml`, `ic_oui_pen.xml`, `ic_oui_pencil.xml`, `ic_oui_highlighter.xml`, `ic_oui_eraser.xml`, `ic_oui_undo.xml`, `ic_oui_redo.xml`, `ic_oui_page_template.xml`
   - `core/designsystem/icon/OneUiIcons.kt`
@@ -66,7 +66,7 @@
 - **Criterio de Aceptación:**
   - Los XML compilan sin errores en `mergeDebugResources` y `ProjectGuardrailsTest` verifica su existencia.
 
-### [ ] Tarea 1.4: Construir Componentes Atómicos Nativos One UI 9
+### [x] Tarea 1.4: Construir Componentes Atómicos Nativos One UI 9
 - **Archivos Objetivo:**
   - `core/designsystem/component/OneUiGlassSurface.kt` (backdrop blur `Haze` + borde `0.75.dp`)
   - `core/designsystem/component/OneUiSwitch.kt` (`36.dp × 20.dp`, pista `#377AFF` sin borde, thumb blanco)
@@ -80,7 +80,7 @@
 
 ## FASE 2 — Dominio, Room v2 (Multi-Journal + Papelera) y Preferencias DataStore
 
-### [ ] Tarea 2.1: Modelos y Contratos Puros en `domain/`
+### [x] Tarea 2.1: Modelos y Contratos Puros en `domain/`
 - **Archivos Objetivo:**
   - `domain/model/Journal.kt`, `JournalEntrySummary.kt`, `PageTemplate.kt`, `UserPreferences.kt`, `AppThemeMode.kt`, `FirstDayOfWeekPref.kt`
   - `domain/repository/JournalRepository.kt`, `EntryRepository.kt`, `PreferencesRepository.kt`, `StrokeFileRepository.kt`
@@ -88,7 +88,7 @@
 - **Criterio de Aceptación:**
   - Cero imports de `androidx.room.*` o `androidx.compose.*` dentro de `domain/` (salvo `@Immutable` si se desea estabilidad, o wrappers en UI).
 
-### [ ] Tarea 2.2: Implementar Room v2 (`SJournalDatabase`), `DataStore` y `StrokeFileRepositoryImpl`
+### [x] Tarea 2.2: Implementar Room v2 (`SJournalDatabase`), `DataStore` y `StrokeFileRepositoryImpl`
 - **Archivos Objetivo:**
   - `data/local/entity/JournalEntity.kt`, `JournalEntryEntity.kt`
   - `data/local/dao/JournalDao.kt`, `JournalEntryDao.kt`
@@ -107,7 +107,7 @@
 
 ## FASE 3 — Shell Principal One UI 9: Sidebar Flotante, Slim Rail, Pull-Down Header y Calendario
 
-### [ ] Tarea 3.1: Implementar `EmbeddedMonthCalendar` y `QuickDayStrip` (Estilo Samsung Calendar `174042`)
+### [x] Tarea 3.1: Implementar `EmbeddedMonthCalendar` y `QuickDayStrip` (Estilo Samsung Calendar `174042`)
 - **Archivos Objetivo:**
   - `feature/workspace/components/EmbeddedMonthCalendar.kt`
   - `feature/workspace/components/QuickDayStrip.kt`
@@ -116,7 +116,7 @@
   - Domingos en `calendarSundayRed` (`#E65A5A`); día `Today` con pastilla `calendarTodayBadgeBg` (`#FFFFFF` en oscuro con número `#010101` bold); día seleccionado (no hoy) con borde `1.25.dp` `calendarSelectedBorder`; punto inferior `•` en días con entrada activa del diario seleccionado.
   - `QuickDayStrip` para el `Slim Rail`: columna vertical de 5 días centrada en `selectedDate` con pastilla `#FCFCFE` para el día activo.
 
-### [ ] Tarea 3.2: Implementar `OneUiAdaptiveSidebar` (Landscape Push + Portrait Frosted Overlay)
+### [x] Tarea 3.2: Implementar `OneUiAdaptiveSidebar` (Landscape Push + Portrait Frosted Overlay)
 - **Archivos Objetivo:**
   - `feature/workspace/components/OneUiAdaptiveSidebar.kt`
 - **Detalles de Implementación:**
@@ -131,7 +131,7 @@
 
 ## FASE 4 — Integración del Lienzo S Pen a 90 Hz, Hover Fix y Píldora de Cristal
 
-### [ ] Tarea 4.1: Pulir `SpenCanvasView` (`PointerIcon.TYPE_NULL`, `90 Hz`, `isReadOnly`, `PageTemplate`)
+### [x] Tarea 4.1: Pulir `SpenCanvasView` (`PointerIcon.TYPE_NULL`, `90 Hz`, `isReadOnly`, `PageTemplate`)
 - **Archivos Objetivo:**
   - `core/ink/view/SpenCanvasView.kt`, `core/ink/view/SpenCanvasComposable.kt`, `core/ink/model/PageTemplate.kt`
 - **Detalles de Implementación:**
@@ -139,7 +139,7 @@
   - Dibujar la plantilla de fondo (`RULED`, `GRID`, `DOTTED`, `BLANK`) directamente o como capa limpia alineada al papel `#030303` / `#FCFCFD`.
   - Configurar solicitud de alto refresco (`90 Hz` / máximo modo del display) en `MainActivity` / ventana.
 
-### [ ] Tarea 4.2: Implementar `FloatingSpenPill`, `PenStudioPopover` y `TopRightCanvasCapsule`
+### [x] Tarea 4.2: Implementar `FloatingSpenPill`, `PenStudioPopover` y `TopRightCanvasCapsule`
 - **Archivos Objetivo:**
   - `feature/workspace/components/FloatingSpenPill.kt`
   - `feature/workspace/components/PenStudioPopover.kt`

@@ -1,43 +1,100 @@
 <resources>
-    <string name="app_name">S-Journal</string>
+    <string name="app_name">S Journal</string>
+    <string name="default_journal_name">Diario principal</string>
 
-    <!-- Calendar -->
+    <!-- Sidebar & Calendar -->
+    <string name="sidebar_no_posts_today">Sin notas hoy</string>
+    <string name="sidebar_no_posts_date">Sin notas</string>
+    <string name="sidebar_trash">Papelera</string>
+    <string name="sidebar_manage_journals">Administrar diarios</string>
     <string name="calendar_today">Hoy</string>
-    <string name="calendar_go_to_today">Ir a hoy</string>
     <string name="calendar_previous_month">Mes anterior</string>
     <string name="calendar_next_month">Mes siguiente</string>
-    <string name="calendar_no_entry_title">Sin entradas aún</string>
-    <string name="calendar_handwritten_note">Nota manuscrita con S Pen</string>
-    <string name="calendar_drawing_entry">Dibujo</string>
-    <string name="calendar_journal_entry">Nota de diario</string>
-    <string name="calendar_add_now">+ AÑADIR AHORA</string>
+    <string name="cd_toggle_sidebar">Alternar barra lateral</string>
+    <string name="cd_settings">Ajustes</string>
 
-    <!-- Entry / Canvas -->
-    <string name="canvas_watermark_hint">Comienza a escribir con el S Pen para crear una entrada</string>
-
-    <!-- Toolbar -->
+    <!-- Canvas & Toolbar -->
+    <string name="canvas_watermark_hint">Comienza a escribir con el S Pen</string>
+    <string name="canvas_enter_reading_mode">Modo lectura</string>
+    <string name="canvas_exit_reading_mode">Modo edición</string>
+    <string name="canvas_move_to_trash">Mover a la papelera</string>
+    <string name="fullscreen_enter">Pantalla completa</string>
+    <string name="fullscreen_exit">Salir de pantalla completa</string>
     <string name="toolbar_undo">Deshacer</string>
     <string name="toolbar_redo">Rehacer</string>
     <string name="toolbar_tool_pen">Pluma</string>
     <string name="toolbar_tool_pencil">Lápiz</string>
     <string name="toolbar_tool_highlighter">Resaltador</string>
     <string name="toolbar_tool_eraser">Borrador</string>
-    <string name="toolbar_color_palette">Paleta de colores</string>
-    <string name="toolbar_toggle_ruled_lines">Alternar líneas pautadas</string>
+    <string name="toolbar_color_palette">Color de tinta</string>
+    <string name="toolbar_cycle_template">Cambiar plantilla de hoja</string>
 
-    <!-- Color & Thickness Picker -->
+    <!-- Pen Studio Popover -->
     <string name="color_picker_title">Opciones de pluma</string>
     <string name="color_picker_ink_color">Color de tinta</string>
     <string name="color_picker_stroke_width">Grosor de trazo</string>
+    <string name="color_picker_width_value">%1$d pt</string>
     <string name="thickness_fine">Fino</string>
     <string name="thickness_medium">Medio</string>
     <string name="thickness_thick">Grueso</string>
-    <string name="thickness_marker">Marcador</string>
+    <string name="thickness_marker">Ancho</string>
 
-    <!-- Fullscreen -->
-    <string name="fullscreen_enter">Pantalla completa</string>
-    <string name="fullscreen_exit">Salir de pantalla completa</string>
+    <!-- Settings Popover -->
+    <string name="settings_title">Ajustes de S Journal</string>
+    <string name="settings_section_writing">Escritura y S Pen</string>
+    <string name="settings_default_page_style">Estilo de hoja predeterminado</string>
+    <string name="settings_spen_only_title">Solo S Pen</string>
+    <string name="settings_spen_only_summary">Ignorar toques de dedos y palma en el lienzo</string>
+    <string name="settings_adapt_ink_title">Adaptar tinta al tema</string>
+    <string name="settings_adapt_ink_summary">Contraste automático de tinta neutra en modo claro y oscuro</string>
+    <string name="settings_auto_save_title">Guardar notas automáticamente</string>
+    <string name="settings_spen_system_title">Ajustes de S Pen y Comando aéreo</string>
+    <string name="settings_spen_system_summary">Configurar botón lateral o Rutinas de Samsung</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_app_theme">Tema de la aplicación</string>
+    <string name="settings_first_day">Primer día de la semana</string>
+    <string name="settings_section_privacy">Datos y Privacidad</string>
+    <string name="settings_trash_retention_title">Retención de papelera</string>
+    <string name="settings_trash_retention_summary">Conservar entradas eliminadas durante 30 días</string>
+    <string name="settings_about_title">Acerca de S Journal</string>
+    <string name="settings_about_summary">v2.0 · Compilación nativa offline One UI 9</string>
 
-    <!-- Settings / Header -->
-    <string name="panel_header_settings">Ajustes</string>
+    <!-- Option Labels -->
+    <string name="template_ruled">Hoja rayada</string>
+    <string name="template_grid">Cuadrícula</string>
+    <string name="template_dotted">Punteada</string>
+    <string name="template_blank">En blanco</string>
+    <string name="theme_system">Según el sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="week_start_system">Predeterminado del sistema</string>
+    <string name="week_start_monday">Lunes</string>
+    <string name="week_start_sunday">Domingo</string>
+
+    <!-- Trash -->
+    <string name="trash_title">Papelera</string>
+    <string name="trash_subtitle_count">%1$d notas · Se conservan 30 días</string>
+    <string name="trash_empty_action">Vaciar</string>
+    <string name="trash_empty_state">La papelera está vacía</string>
+    <string name="trash_restore">Restaurar</string>
+    <string name="trash_delete_forever">Eliminar</string>
+    <string name="trash_empty_confirm_title">¿Vaciar la papelera?</string>
+    <string name="trash_empty_confirm_message">Todas las notas de la papelera se eliminarán de forma permanente.</string>
+
+    <!-- Manage Journals -->
+    <string name="journals_manage_title">Administrar diarios</string>
+    <string name="journals_new_title">Nuevo diario</string>
+    <string name="journals_rename_title">Renombrar diario</string>
+    <string name="journals_name_hint">Nombre del diario</string>
+    <string name="journals_add_button">Crear diario</string>
+    <string name="journals_delete">Eliminar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_confirm_delete">Eliminar</string>
+    <string name="action_back">Volver</string>
+
+    <!-- OS Quick Settings Tile & Shortcuts -->
+    <string name="tile_today_label">Nota de hoy</string>
+    <string name="shortcut_today_short">Escribir hoy</string>
+    <string name="shortcut_today_long">Abrir la página de hoy en S Journal</string>
 </resources>

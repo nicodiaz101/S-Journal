@@ -107,8 +107,9 @@ dependencies {
   implementation(libs.androidx.compose.material3.adaptive.layout)
   implementation(libs.androidx.compose.material3.adaptive.navigation)
   implementation(libs.androidx.compose.foundation)
-  implementation(libs.androidx.compose.material.icons.extended)
   implementation(libs.androidx.window)
+  implementation(libs.androidx.datastore.preferences)
+  implementation(libs.haze)
 
   // Dependency Injection
   implementation(libs.hilt.android)
@@ -120,9 +121,6 @@ dependencies {
   implementation(libs.androidx.room.runtime)
   implementation(libs.androidx.room.ktx)
   ksp(libs.androidx.room.compiler)
-
-  // JSON serialization
-  implementation(libs.gson)
 
   // Tooling
   debugImplementation(libs.androidx.compose.ui.tooling)

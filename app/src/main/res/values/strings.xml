@@ -1,43 +1,100 @@
 <resources>
-    <string name="app_name">S-Journal</string>
+    <string name="app_name">S Journal</string>
+    <string name="default_journal_name">Default journal</string>
 
-    <!-- Calendar -->
+    <!-- Sidebar & Calendar -->
+    <string name="sidebar_no_posts_today">No posts today</string>
+    <string name="sidebar_no_posts_date">No posts</string>
+    <string name="sidebar_trash">Trash</string>
+    <string name="sidebar_manage_journals">Manage journals</string>
     <string name="calendar_today">Today</string>
-    <string name="calendar_go_to_today">Go to today</string>
     <string name="calendar_previous_month">Previous month</string>
     <string name="calendar_next_month">Next month</string>
-    <string name="calendar_no_entry_title">No entry recorded yet</string>
-    <string name="calendar_handwritten_note">Handwritten S Pen note</string>
-    <string name="calendar_drawing_entry">Drawing Entry</string>
-    <string name="calendar_journal_entry">Journal Entry</string>
-    <string name="calendar_add_now">+ ADD NOW</string>
+    <string name="cd_toggle_sidebar">Toggle sidebar</string>
+    <string name="cd_settings">Settings</string>
 
-    <!-- Entry / Canvas -->
-    <string name="canvas_watermark_hint">Start writing with S Pen to create an entry</string>
-
-    <!-- Toolbar -->
+    <!-- Canvas & Toolbar -->
+    <string name="canvas_watermark_hint">Start writing with S Pen</string>
+    <string name="canvas_enter_reading_mode">Reading mode</string>
+    <string name="canvas_exit_reading_mode">Edit mode</string>
+    <string name="canvas_move_to_trash">Move to trash</string>
+    <string name="fullscreen_enter">Enter fullscreen</string>
+    <string name="fullscreen_exit">Exit fullscreen</string>
     <string name="toolbar_undo">Undo</string>
     <string name="toolbar_redo">Redo</string>
     <string name="toolbar_tool_pen">Pen</string>
     <string name="toolbar_tool_pencil">Pencil</string>
     <string name="toolbar_tool_highlighter">Highlighter</string>
     <string name="toolbar_tool_eraser">Eraser</string>
-    <string name="toolbar_color_palette">Color Palette</string>
-    <string name="toolbar_toggle_ruled_lines">Toggle ruled lines</string>
+    <string name="toolbar_color_palette">Ink color</string>
+    <string name="toolbar_cycle_template">Switch page style</string>
 
-    <!-- Color & Thickness Picker -->
-    <string name="color_picker_title">Pen Options</string>
-    <string name="color_picker_ink_color">Ink Color</string>
-    <string name="color_picker_stroke_width">Stroke Width</string>
+    <!-- Pen Studio Popover -->
+    <string name="color_picker_title">Pen Studio</string>
+    <string name="color_picker_ink_color">Ink color</string>
+    <string name="color_picker_stroke_width">Stroke thickness</string>
+    <string name="color_picker_width_value">%1$d pt</string>
     <string name="thickness_fine">Fine</string>
     <string name="thickness_medium">Medium</string>
     <string name="thickness_thick">Thick</string>
-    <string name="thickness_marker">Marker</string>
+    <string name="thickness_marker">Bold</string>
 
-    <!-- Fullscreen -->
-    <string name="fullscreen_enter">Enter fullscreen</string>
-    <string name="fullscreen_exit">Exit fullscreen</string>
+    <!-- Settings Popover -->
+    <string name="settings_title">S Journal settings</string>
+    <string name="settings_section_writing">Writing &amp; S Pen</string>
+    <string name="settings_default_page_style">Default page style</string>
+    <string name="settings_spen_only_title">S Pen only mode</string>
+    <string name="settings_spen_only_summary">Ignore finger and palm touches on canvas</string>
+    <string name="settings_adapt_ink_title">Adapt ink to theme</string>
+    <string name="settings_adapt_ink_summary">Auto-contrast monochrome ink in Light and Dark mode</string>
+    <string name="settings_auto_save_title">Auto save entries</string>
+    <string name="settings_spen_system_title">S Pen &amp; Air Command settings</string>
+    <string name="settings_spen_system_summary">Configure side button behavior or Samsung Routines</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_app_theme">App theme</string>
+    <string name="settings_first_day">First day of week</string>
+    <string name="settings_section_privacy">Data &amp; Privacy</string>
+    <string name="settings_trash_retention_title">Trash retention</string>
+    <string name="settings_trash_retention_summary">Keep deleted entries for 30 days</string>
+    <string name="settings_about_title">About S Journal</string>
+    <string name="settings_about_summary">v2.0 · Offline-first One UI 9 native build</string>
 
-    <!-- Settings / Header -->
-    <string name="panel_header_settings">Settings</string>
+    <!-- Option Labels -->
+    <string name="template_ruled">Ruled lines</string>
+    <string name="template_grid">Grid</string>
+    <string name="template_dotted">Dotted</string>
+    <string name="template_blank">Blank</string>
+    <string name="theme_system">Match system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="week_start_system">System default</string>
+    <string name="week_start_monday">Monday</string>
+    <string name="week_start_sunday">Sunday</string>
+
+    <!-- Trash -->
+    <string name="trash_title">Trash</string>
+    <string name="trash_subtitle_count">%1$d entries · Kept for 30 days</string>
+    <string name="trash_empty_action">Empty</string>
+    <string name="trash_empty_state">Trash is empty</string>
+    <string name="trash_restore">Restore</string>
+    <string name="trash_delete_forever">Delete</string>
+    <string name="trash_empty_confirm_title">Empty trash?</string>
+    <string name="trash_empty_confirm_message">All trashed entries will be permanently deleted.</string>
+
+    <!-- Manage Journals -->
+    <string name="journals_manage_title">Manage journals</string>
+    <string name="journals_new_title">New journal</string>
+    <string name="journals_rename_title">Rename journal</string>
+    <string name="journals_name_hint">Journal name</string>
+    <string name="journals_add_button">Create journal</string>
+    <string name="journals_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_confirm_delete">Delete</string>
+    <string name="action_back">Back</string>
+
+    <!-- OS Quick Settings Tile & Shortcuts -->
+    <string name="tile_today_label">Today\'s note</string>
+    <string name="shortcut_today_short">Write today</string>
+    <string name="shortcut_today_long">Open today\'s page in S Journal</string>
 </resources>

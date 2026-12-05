@@ -2,8 +2,9 @@ package com.example.s_journal.di
 
 import android.content.Context
 import androidx.room.Room
+import com.example.s_journal.data.local.dao.JournalDao
 import com.example.s_journal.data.local.dao.JournalEntryDao
-import com.example.s_journal.data.local.database.JournalDatabase
+import com.example.s_journal.data.local.database.SJournalDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -17,20 +18,21 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideJournalDatabase(
+    fun provideSJournalDatabase(
         @ApplicationContext context: Context
-    ): JournalDatabase {
+    ): SJournalDatabase {
         return Room.databaseBuilder(
             context,
-            JournalDatabase::class.java,
-            JournalDatabase.DATABASE_NAME
+            SJournalDatabase::class.java,
+            SJournalDatabase.DATABASE_NAME
         ).build()
-
     }
 
     @Provides
     @Singleton
-    fun provideJournalEntryDao(database: JournalDatabase): JournalEntryDao {
-        return database.journalEntryDao()
-    }
+    fun provideJournalDao(database: SJournalDatabase): JournalDao = database.journalDao()
+
+    @Provides
+    @Singleton
+    fun provideJournalEntryDao(database: SJournalDatabase): JournalEntryDao = database.journalEntryDao()
 }

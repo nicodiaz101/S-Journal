@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- One UI 9 Trash can with arched handle, lid, tapered body and two inner slots -->
+    <path
+        android:pathData="M4.8,6.8L19.2,6.8M9.5,6.8L9.8,5.1A1.2,1.2 0 0 1 11.0,4.1L13.0,4.1A1.2,1.2 0 0 1 14.2,5.1L14.5,6.8"
+        android:strokeWidth="1.65"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M6.6,6.8L7.4,17.7A2.2,2.2 0 0 0 9.6,19.8L14.4,19.8A2.2,2.2 0 0 0 16.6,17.7L17.4,6.8"
+        android:strokeWidth="1.65"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M10.3,10.2L10.5,16.4M13.7,10.2L13.5,16.4"
+        android:strokeWidth="1.65"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+</vector>

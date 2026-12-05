@@ -1,55 +1,49 @@
 package com.example.s_journal.data.repository
 
-import com.example.s_journal.data.local.dao.JournalEntryDao
-import com.example.s_journal.data.local.entity.JournalEntry
+import com.example.s_journal.data.local.dao.JournalDao
+import com.example.s_journal.data.local.entity.JournalEntity
+import com.example.s_journal.domain.model.Journal
 import com.example.s_journal.domain.repository.JournalRepository
 import kotlinx.coroutines.flow.Flow
-import java.time.LocalDate
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class JournalRepositoryImpl @Inject constructor(
-    private val journalEntryDao: JournalEntryDao
+    private val journalDao: JournalDao
 ) : JournalRepository {
 
-    override fun getEntryById(id: String): Flow<JournalEntry?> {
-        return journalEntryDao.getEntryById(id)
+    override fun observeJournalsWithCounts(): Flow<List<Journal>> =
+        journalDao.observeJournalsWithCounts().map { rows ->
+            rows.map { row ->
+                Journal(
+                    id = row.id,
+                    name = row.name,
+                    colorArgb = row.colorArgb,
+                    sortOrder = row.sortOrder,
+                    isDefault = row.isDefault,
+                    createdAtEpochMillis = row.createdAtEpochMillis,
+                    activeEntryCount = row.activeEntryCount
+                )
+            }
+        }
+
+    override suspend fun getAllJournals(): List<Journal> =
+        journalDao.getAllJournals().map { it.toDomain() }
+
+    override suspend fun getJournalById(id: String): Journal? =
+        journalDao.getJournalById(id)?.toDomain()
+
+    override suspend fun upsertJournal(journal: Journal) {
+        journalDao.upsertJournal(JournalEntity.fromDomain(journal))
     }
 
-    override fun getEntryByDate(date: LocalDate): Flow<JournalEntry?> {
-        return journalEntryDao.getEntryByDate(date)
+    override suspend fun updateJournalNameAndColor(id: String, name: String, colorArgb: Int) {
+        journalDao.updateNameAndColor(id, name, colorArgb)
     }
 
-    override fun getEntriesInDateRange(startDate: LocalDate, endDate: LocalDate): Flow<List<JournalEntry>> {
-        return journalEntryDao.getEntriesInDateRange(startDate, endDate)
-    }
-
-    override fun getAllEntries(): Flow<List<JournalEntry>> {
-        return journalEntryDao.getAllEntries()
-    }
-
-    override fun getAllDatesWithEntries(): Flow<List<LocalDate>> {
-        return journalEntryDao.getAllDatesWithEntries()
-    }
-
-    override suspend fun getEntryByDateSync(date: LocalDate): JournalEntry? {
-        return journalEntryDao.getEntryByDateSync(date)
-    }
-
-    override suspend fun saveEntry(entry: JournalEntry) {
-        journalEntryDao.insertEntry(entry)
-    }
-
-    override suspend fun updateEntry(entry: JournalEntry) {
-        journalEntryDao.updateEntry(entry)
-    }
-
-    override suspend fun deleteEntry(entry: JournalEntry) {
-        journalEntryDao.deleteEntry(entry)
-    }
-
-    override suspend fun deleteEntryById(id: String) {
-        journalEntryDao.deleteEntryById(id)
+    override suspend fun deleteJournalById(id: String) {
+        journalDao.deleteJournalById(id)
     }
 }

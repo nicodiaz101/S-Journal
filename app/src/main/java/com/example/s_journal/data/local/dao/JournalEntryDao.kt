@@ -1,45 +1,88 @@
 package com.example.s_journal.data.local.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
-import com.example.s_journal.data.local.entity.JournalEntry
+import com.example.s_journal.data.local.entity.JournalEntryEntity
 import kotlinx.coroutines.flow.Flow
-import java.time.LocalDate
 
 @Dao
 interface JournalEntryDao {
 
+    @Query(
+        """
+        SELECT * FROM journal_entries
+        WHERE journal_id = :journalId AND date_epoch_day = :dateEpochDay AND is_deleted = 0
+        LIMIT 1
+        """
+    )
+    fun observeActiveEntry(journalId: String, dateEpochDay: Long): Flow<JournalEntryEntity?>
+
+    @Query(
+        """
+        SELECT * FROM journal_entries
+        WHERE journal_id = :journalId AND date_epoch_day = :dateEpochDay AND is_deleted = 0
+        LIMIT 1
+        """
+    )
+    suspend fun getActiveEntrySync(journalId: String, dateEpochDay: Long): JournalEntryEntity?
+
+    @Query(
+        """
+        SELECT date_epoch_day FROM journal_entries
+        WHERE journal_id = :journalId AND is_deleted = 0
+        """
+    )
+    fun observeActiveEpochDaysForJournal(journalId: String): Flow<List<Long>>
+
+    @Query(
+        """
+        SELECT * FROM journal_entries
+        WHERE is_deleted = 1
+        ORDER BY deleted_at_epoch_millis DESC
+        """
+    )
+    fun observeTrashedEntries(): Flow<List<JournalEntryEntity>>
+
+    @Query("SELECT COUNT(*) FROM journal_entries WHERE is_deleted = 1")
+    fun observeTrashCount(): Flow<Int>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertEntry(entry: JournalEntry)
+    suspend fun upsertEntry(entry: JournalEntryEntity)
 
-    @Update
-    suspend fun updateEntry(entry: JournalEntry)
+    @Query(
+        """
+        UPDATE journal_entries
+        SET is_deleted = 1, deleted_at_epoch_millis = :deletedAtEpochMillis
+        WHERE id = :entryId
+        """
+    )
+    suspend fun moveToTrash(entryId: String, deletedAtEpochMillis: Long)
 
-    @Delete
-    suspend fun deleteEntry(entry: JournalEntry)
+    @Query(
+        """
+        UPDATE journal_entries
+        SET is_deleted = 0, deleted_at_epoch_millis = NULL, updated_at_epoch_millis = :restoredAtEpochMillis
+        WHERE id = :entryId
+        """
+    )
+    suspend fun restoreFromTrash(entryId: String, restoredAtEpochMillis: Long)
 
-    @Query("DELETE FROM journal_entries WHERE id = :id")
-    suspend fun deleteEntryById(id: String)
+    @Query("DELETE FROM journal_entries WHERE id = :entryId")
+    suspend fun deleteEntryById(entryId: String)
 
-    @Query("SELECT * FROM journal_entries WHERE id = :id")
-    fun getEntryById(id: String): Flow<JournalEntry?>
+    @Query(
+        """
+        SELECT * FROM journal_entries
+        WHERE is_deleted = 1 AND deleted_at_epoch_millis IS NOT NULL AND deleted_at_epoch_millis < :cutoffEpochMillis
+        """
+    )
+    suspend fun getExpiredTrashEntries(cutoffEpochMillis: Long): List<JournalEntryEntity>
 
-    @Query("SELECT * FROM journal_entries WHERE date = :date LIMIT 1")
-    fun getEntryByDate(date: LocalDate): Flow<JournalEntry?>
+    @Query("SELECT * FROM journal_entries WHERE is_deleted = 1")
+    suspend fun getAllTrashedEntriesSync(): List<JournalEntryEntity>
 
-    @Query("SELECT * FROM journal_entries WHERE date = :date LIMIT 1")
-    suspend fun getEntryByDateSync(date: LocalDate): JournalEntry?
-
-    @Query("SELECT * FROM journal_entries WHERE date >= :startDate AND date <= :endDate ORDER BY date ASC")
-    fun getEntriesInDateRange(startDate: LocalDate, endDate: LocalDate): Flow<List<JournalEntry>>
-
-    @Query("SELECT * FROM journal_entries ORDER BY date DESC")
-    fun getAllEntries(): Flow<List<JournalEntry>>
-
-    @Query("SELECT DISTINCT date FROM journal_entries")
-    fun getAllDatesWithEntries(): Flow<List<LocalDate>>
+    @Query("DELETE FROM journal_entries WHERE is_deleted = 1")
+    suspend fun clearAllTrash()
 }
