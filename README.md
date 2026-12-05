@@ -1,46 +1,28 @@
-# S Journal 📓✍️
+# S Journal
 
-**S Journal** es una aplicación de diario personal nativa para Android, desarrollada con filosofía **Tablet-First**, diseñada específicamente para el hardware **S Pen** de tablets Samsung Galaxy (optimizada para la **Galaxy Tab S6 Lite 2024**) y siguiendo los lineamientos de diseño de **One UI 9** (Samsung Notes).
+Diario manuscrito nativo para Android diseñado específicamente para **Samsung Galaxy Tab S10 FE (`SM-X520`)** con soporte **S Pen** de ultra-baja latencia (`90 Hz` + `MotionPredictor`) e interfaz fiel a **Samsung One UI 9**.
 
----
+## Arquitectura y Especificación (v2.0)
 
-## ✨ Características Principales
+Toda la especificación técnica, tokens del sistema de diseño medidos de capturas reales en One UI 9 y el plan de ejecución para agentes residen en [`/agents/`](./agents/):
 
-- **Diseño Tablet-First (Two-Pane Adaptativo):**
-  - Panel izquierdo con calendario mensual interactivo, navegación táctil por swipe y tarjeta de estado.
-  - Panel derecho con hoja rayada de cuaderno, botón de pantalla completa flotante y lienzo de escritura continuo.
-- **Motor de Dibujo S Pen Nativo:**
-  - **Palm Rejection Estricto:** Filtro de digitalizador en hardware para capturar únicamente la punta del S Pen e ignorar toques de palma o dedos.
-  - **Sensibilidad a la Presión:** Variación dinámica de grosor según la fuerza aplicada con el lápiz.
-  - **Botón Lateral de S Pen:** Al pulsar el botón lateral del lápiz, conmuta automáticamente a modo borrador.
-  - **Herramientas de Barra Flotante:** Pluma, Resaltador translúcido, Borrador de trazos por colisión, Deshacer/Rehacer (Undo/Redo) ilimitado, paleta de colores One UI y alternador de renglones.
-- **Persistencia Reactiva Local:**
-  - Guardado binario ultrarrápido `.sjink` para los trazos vectoriales.
-  - Base de datos local **Room (SQLite)** vinculada en tiempo real: al dibujar en una fecha, el calendario marca inmediatamente el día con un indicador azul `(●)`.
-- **Modos Claro y Oscuro Fieles a Samsung Notes:**
-  - Paleta exacta con negro puro OLED (`#010101`) en oscuro y contraste tonal con sombra y bordes redondeados (`24.dp`).
+- [`agents/AGENT.md`](./agents/AGENT.md) — Reglas operativas, prohibiciones de Material 3 y gates de verificación.
+- [`agents/ONEUI9_DESIGN_SYSTEM.md`](./agents/ONEUI9_DESIGN_SYSTEM.md) — Paleta exacta, tipografía `One UI Sans` (`sec`), blur `Haze` y especificación de pantallas.
+- [`agents/ICON_SPEC.md`](./agents/ICON_SPEC.md) — Especificación geométrica del pack propio de íconos vectoriales One UI 9 (`res/drawable/ic_oui_*.xml`).
+- [`agents/ARCHITECTURE.md`](./agents/ARCHITECTURE.md) — Clean Architecture + MVVM, Room Multi-Journal + Papelera, motor `core/ink/` rescatado e integraciones de sistema One UI.
+- [`agents/SPEC.md`](./agents/SPEC.md) — Product Requirements Document (PRD v2.0) y criterios de aceptación.
+- [`agents/IMPLEMENTATION_PLAN.md`](./agents/IMPLEMENTATION_PLAN.md) — Fases y órdenes atómicas para la reconstrucción desde cero.
 
----
+## Requisitos
 
-## 🛠️ Stack Tecnológico
+- JDK 17
+- Android SDK `compileSdk = 36` (`minSdk = 34`)
+- Dispositivo recomendado: Samsung Galaxy Tab S10 FE (`SM-X520`) o tablet Samsung con S Pen
 
-- **Lenguaje:** Kotlin 100%
-- **UI Framework:** Jetpack Compose + Compose Material 3 (Adaptive)
-- **Canvas S Pen:** Android Custom View + Hardware Acceleration
-- **Inyección de Dependencias:** Hilt
-- **Base de Datos:** Room + Flow
-- **Concurrencia:** Coroutines + StateFlow
-- **Build System:** Gradle Kotlin DSL (Version Catalog `libs.versions.toml`)
+## Compilación y Verificación
 
----
+Ejecutar el gate completo (compilación, tests unitarios, guardrails de arquitectura, Android Lint estricto y ensamblado de APK debug):
 
-## 🗺️ Roadmap de Desarrollo
-
-- [x] **Fase 1: Scaffolding e Infraestructura**
-  - Configuración de dependencias, base de datos Room, arquitectura MVVM/DI y sistema de diseño One UI.
-- [x] **Fase 2: UI Adaptativa Tablet-First**
-  - Calendario mensual reactivo con swipe táctil, layout de dos paneles con colapso animado y barra de herramientas flotante.
-- [x] **Fase 3: Persistencia de Datos y Motor S Pen**
-  - Captura y renderizado de trazos vectoriales, Palm Rejection estricto, sensibilidad a la presión, formato binario `.sjink` y auto-guardado en Room.
-- [ ] **Fase 4: Encriptación E2E y Sincronización en la Nube (Próximamente)**
-  - Encriptación local AES-256 (SQLCipher + Android Keystore) y copia de seguridad en Google Drive.
+```bash
+ANDROID_HOME=/home/nicolas/Android/Sdk ./gradlew verifyAgentChanges --console=plain
+```

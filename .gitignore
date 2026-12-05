@@ -14,3 +14,7 @@ local.properties
 *.aab
 *.sjink
 QA_REPORT.md
+.kotlin/
+graphify-out/
+New Prototype/
+agents/assets/oneui9_icons_reference.png
